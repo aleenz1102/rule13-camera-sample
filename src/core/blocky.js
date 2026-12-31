@@ -20,8 +20,10 @@ const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return 
 // film clock is set (setIdleClock in main.js draw), a small idle layer added on top of whatever pose the shot
 // set: breathing bob, slow weight sway, head/gaze micro-drift and a tiny arm sway on empty hands. This makes
 // every doll alive even in shots where the shot code only changes the pose once.
-let _idleT = null;
+let _idleT = null, _idleEnv = {};
 export function setIdleClock(t) { _idleT = t; }
+/** scene-level idle context for this frame: { cold: 0..1 } (night/cold scenes -> shiver + slow glancing around) */
+export function setIdleEnv(e) { _idleEnv = e || {}; }
 const frac = (x) => x - Math.floor(x);
 export function naturalBlink(t, seed = 0) {
   const per = 2.6 + 2.0 * frac(seed * 0.619 + 0.23), ph = frac(seed * 0.371 + 0.11) * per;
@@ -161,6 +163,7 @@ export class Blocky {
       sleeves: 'short', pants: '#2B3550', shoes: '#1E1E24', extra: [], ...look });
     if (L.kid && height === 1.75) height = 1.3;
     this.height = height; this.state = {}; this.seed = (++_seedN) * 0.61803;
+    this.idleMode = 'warm';   // 'warm' (breath/sway) | 'cold' (shiver + glance) | 'rock' (carrying a child / being carried) | 'sleepy'
     const s = height / (L.kid ? 4.9 : 5.25);                         // body built in "blocks", scaled to metres
     const g = (this.group = new THREE.Group()); g.userData.blocky = this;
     const root = (this.root = new THREE.Group()); root.scale.setScalar(s); g.add(root);
@@ -272,6 +275,23 @@ export class Blocky {
       for (let i = 0; i < 2; i++) {
         if (!this.arms[i].userData.hand.children.length) this.arms[i].rotation.x += 0.008 * Math.sin(T0 * 0.68 + k + i * 1.9) * a;
       }
+      // location-aware life: cold outdoor scenes -> small shiver + slow glance around; carrying / carried -> gentle rock
+      const mode = this.idleMode || 'warm';
+      const cold = Math.min(1, (_idleEnv.cold || 0) + (mode === 'cold' ? 1 : 0));
+      if (cold > 0) {
+        const sh = (Math.sin(T0 * 41 + k * 5.3) * 0.0028 + Math.sin(T0 * 27 + k * 2.1) * 0.0018) * cold * a;
+        this.body.rotation.z += sh * 2.2;
+        this.arms[0].rotation.x += sh * 1.6; this.arms[1].rotation.x += sh * 1.6;
+        this.head.rotation.y += 0.13 * cold * Math.max(0, Math.sin(T0 * 0.31 + k * 1.1)) * a;
+        this.head.rotation.x -= 0.02 * cold * a;                      // chin tucked a little against the cold
+      }
+      if (mode === 'rock') {
+        const rk = Math.sin(T0 * 5.2 + k);
+        this.body.rotation.z += 0.020 * rk * a;
+        this.head.rotation.z -= 0.012 * rk * a;
+        if (s.legs === 'sit') { this.legs[0].rotation.x += 0.16 * Math.sin(T0 * 2.3 + k); this.legs[1].rotation.x -= 0.16 * Math.sin(T0 * 2.3 + k); }
+      }
+      if (mode === 'sleepy' || s.mood === 'sleepy') this.head.rotation.x += 0.06 * Math.sin(T0 * 0.42 + k);
     }
     return this;
   }
