@@ -15,6 +15,23 @@ import * as THREE from 'three';
 const D2R = Math.PI / 180;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+// ---------- natural motion: per-actor blinking + idle life (breath, sway, head drift) ----------
+// Every Blocky gets its own blink cycle (period 2.6-4.6 s, own phase, occasional double-blink) and, when the
+// film clock is set (setIdleClock in main.js draw), a small idle layer added on top of whatever pose the shot
+// set: breathing bob, slow weight sway, head/gaze micro-drift and a tiny arm sway on empty hands. This makes
+// every doll alive even in shots where the shot code only changes the pose once.
+let _idleT = null;
+export function setIdleClock(t) { _idleT = t; }
+const frac = (x) => x - Math.floor(x);
+export function naturalBlink(t, seed = 0) {
+  const per = 2.6 + 2.0 * frac(seed * 0.619 + 0.23), ph = frac(seed * 0.371 + 0.11) * per;
+  const u = (((t + ph) % per) + per) % per, open = 0.12;
+  if (u < open) return 1;
+  const cyc = Math.floor((t + ph) / per);
+  return frac(cyc * 0.731 + seed * 0.219) < 0.17 && u > 0.25 && u < 0.25 + open ? 1 : 0;
+}
+let _seedN = 0;
+
 /** a rounded box (soft toy edges) */
 export function roundedBox(w, h, d, r = 0.1, seg = 3) {
   const g = new THREE.BoxGeometry(w, h, d, seg * 2, seg * 2, seg * 2), p = g.attributes.position, v = new THREE.Vector3(), inner = new THREE.Vector3();
@@ -143,7 +160,7 @@ export class Blocky {
     const L = (this.look = { skin: SKIN.fair, hair: 'short', hairCol: '#3B2A20', hat: 'none', hatCol: '#D8343F', top: 'tee', shirt: '#3C7BD8', shirt2: '#FFFFFF',
       sleeves: 'short', pants: '#2B3550', shoes: '#1E1E24', extra: [], ...look });
     if (L.kid && height === 1.75) height = 1.3;
-    this.height = height; this.state = {};
+    this.height = height; this.state = {}; this.seed = (++_seedN) * 0.61803;
     const s = height / (L.kid ? 4.9 : 5.25);                         // body built in "blocks", scaled to metres
     const g = (this.group = new THREE.Group()); g.userData.blocky = this;
     const root = (this.root = new THREE.Group()); root.scale.setScalar(s); g.add(root);
@@ -218,6 +235,7 @@ export class Blocky {
   restyle(patch) { const p = this.group.parent, pos = this.group.position.clone(), r = this.group.rotation.y; const n = new Blocky({ ...this.look, ...patch }, { height: this.height }); if (p) { p.remove(this.group); p.add(n.group); } n.group.position.copy(pos); n.group.rotation.y = r; return n; }
   set(st) {
     const s = (this.state = { mood: 'neutral', blink: 0, talk: 0, look: [0, 0], armL: null, armR: null, legs: 'stand', phase: 0, lean: 0, bob: 0, head: [0, 0, 0], tears: 0, sweat: 0, ...st });
+    if (s.mood === 'smile') s.mood = 'happy';   // alias: 'smile' is not a drawn mood, it means happy
     const L = this.look;
     // face
     this.faceMat.map = faceTex({ mood: s.mood, blink: s.blink ? 1 : 0, talk: Math.round(s.talk * 4) / 4, lx: Math.round(s.look[0] * 2) / 2, ly: Math.round(s.look[1] * 2) / 2,
@@ -240,6 +258,21 @@ export class Blocky {
     this.head.rotation.set(-s.head[1] * D2R, s.head[0] * D2R, s.head[2] * D2R);
     this.body.rotation.x = s.lean * D2R;
     this.body.position.y = bob / this.root.scale.x;
+    // idle layer (only when the film clock is running): breath, weight sway, head micro-drift, free-hand sway
+    if (_idleT != null) {
+      const T0 = _idleT, k = this.seed * 6.283, moving = s.legs === 'walk' || s.legs === 'run' || s.legs === 'jump';
+      const a = moving ? 0.5 : 1;                                   // calmer while walking so it never fights the step cycle
+      const breath = Math.sin(T0 * 1.85 + k), sway = Math.sin(T0 * 0.52 + k * 1.7);
+      this.body.position.y += (0.0065 * breath * a) / this.root.scale.x;
+      this.body.rotation.z += 0.008 * sway * a;
+      this.body.rotation.x += 0.0035 * Math.sin(T0 * 1.85 + k + 0.9) * a;
+      this.head.rotation.y += 0.020 * Math.sin(T0 * 0.77 + k * 2.3) * a;
+      this.head.rotation.x += 0.010 * Math.sin(T0 * 0.61 + k * 0.9 + 0.4) * a;
+      this.head.rotation.z += 0.007 * Math.sin(T0 * 0.44 + k * 1.3) * a;
+      for (let i = 0; i < 2; i++) {
+        if (!this.arms[i].userData.hand.children.length) this.arms[i].rotation.x += 0.008 * Math.sin(T0 * 0.68 + k + i * 1.9) * a;
+      }
+    }
     return this;
   }
 }

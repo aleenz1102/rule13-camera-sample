@@ -6,6 +6,7 @@ import { T, loadTiming } from './core/timing.js';
 import { buildCaptions, drawCaption, drawSub, captionList } from './core/captions.js';
 import { makeEngine, RES, AA } from './core/engine.js';
 import { buildShots } from './shots.js';
+import { setIdleClock } from './core/blocky.js';
 
 const cv = document.getElementById('cv'), GL = document.getElementById('gl');
 setCtx(cv.getContext('2d'));
@@ -17,6 +18,7 @@ function draw(t) {
   const S = OP._shots; let i = S.length - 1; while (i > 0 && S[i].at > t) i--;
   const sh = S[i], end = i < S.length - 1 ? S[i + 1].at : T.dur, d = end - sh.at, lt = t - sh.at;
   const blit = () => ctx.drawImage(GL, 0, 0, W, H);
+  setIdleClock(t);   // every Blocky gets its natural idle layer (breath, sway, head drift) during this frame
   ctx.save(); sh.draw(lt, d, t, blit); ctx.restore();
   ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
   const fade = clamp((T.dur - t) / 0.4); // Rule 13 Town: no opening fade; frame 0 is visible
