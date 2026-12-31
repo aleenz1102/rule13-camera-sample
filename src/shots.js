@@ -70,9 +70,10 @@ function mkGate(E, night) {
     P.blk(0.14, 3.6, 0.14, '#232838', 3.9, 1.8, -3.3, sc, 0.03);
     P.blk(0.5, 0.28, 0.5, P.glow('#FFE2A0', 2.0), 3.9, 3.72, -3.3, sc, 0.08);
     const pl = new THREE.PointLight('#FFD59A', 22, 13, 1.7); pl.position.set(3.5, 3.3, -2.6); sc.add(pl);
-    // foreground brick pillar: the S10 push slides past it
-    P.blk(0.34, 2.9, 0.34, '#4A3A46', 2.18, 1.45, -1.55, sc, 0.06);
-    P.blk(0.46, 0.24, 0.46, '#6A5A62', 2.18, 2.96, -1.55, sc, 0.05);
+    // foreground brick pillar: the S10 push slides past it (lit brick, reads as an object not a black wall)
+    P.blk(0.34, 2.9, 0.34, '#8A6A5A', 2.18, 1.45, -1.55, sc, 0.06);
+    P.blk(0.46, 0.24, 0.46, '#A8846E', 2.18, 2.96, -1.55, sc, 0.05);
+    const hl0 = new THREE.PointLight('#FFD9A8', 5.5, 6, 1.8); hl0.position.set(2.9, 2.6, -0.5); sc.add(hl0);
     const hl = new THREE.PointLight('#FFE2A0', 2.4, 4.5, 2); hl.position.set(1.05, 2.25, -4.4); sc.add(hl);
     // a low crate near the pillar so the foreground reads as a gatepost/crate pair
     P.blk(0.6, 0.6, 0.6, '#3E4A5C', 2.45, 0.3, -1.15, sc, 0.05);
@@ -203,7 +204,7 @@ export function buildShots(E) {
       kT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down, head: [0, 22 * up, 0], look: [0, up] });
       kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward, head: [0, 20 * up, 0] });
       kW.set({ mood: 'grin', blink: bio(t, 2), talk: 0.2, armL: POSE.down, armR: POSE.up, head: [0, 30 * up, 0], look: [0, up] });
-      const mv = CAM.push(face(kW), { id: 'S04', dur: d, az: 14, az1: 4, d: 3.2, d1: 2.75, h: 3.35, h1: 3.12, fov: 37, aim: [0, -0.06, 0] });
+      const mv = CAM.push(face(kW), { id: 'S04', dur: d, az: 14, az1: 4, d: 2.75, d1: 2.35, h: 3.15, h1: 2.95, fov: 37, aim: [0, -0.06, 0] });
       kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.45, rimCool: 0.75 }, t, d);
       blit();
     } }); }
@@ -293,7 +294,7 @@ export function buildShots(E) {
       gM.hold('L', folded);
       gM.set({ mood: 'neutral', blink: bio(t, 1), armL: [70 + 25 * post, 10 + 25 * post], armR: POSE.hold, head: [8, 0, 0], lean: 3 });
       gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 0, 0] });
-      const mv = CAM.through(face(gM), { id: 'S10', dur: d, az: 36, az1: 30, d: 4.55, d1: 2.05, h: 1.38, h1: 1.2, fov: 37, aim: [0, -0.14, 0] });
+      const mv = CAM.through(face(gM), { id: 'S10', dur: d, az: 32, az1: 28, d: 4.6, d1: 2.05, h: 1.38, h1: 1.2, fov: 37, aim: [0, -0.14, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.55, rimCool: 0.9 }, t, d);
       blit();
     } }); }
