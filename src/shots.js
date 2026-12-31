@@ -137,12 +137,16 @@ export function buildShots(E) {
   const gT = person('tess'), gM = person('mum'), gW = person('wren'); [gT, gM, gW].forEach((p) => N.sc.add(p.group));
 
   const put = (p, x, z, deg) => { p.at(x, 0, z).turn(deg); p.group.userData.deg = deg; return p; };
-  // Wren on Mum's hip: side +1 = Mum's left (screen right when she faces camera). Wren sits FORWARD of Mum's arm
-  // (fwd 0.30) and a little higher (y 0.42) so she is never hidden by it. extraDeg turns Wren relative to Mum.
-  const hip = (w, m, side = 1, y = 0.42, fwd = 0.30, extraDeg = 0) => {
+  // Wren on Mum's hip: SEATED ON MUM'S ARM. The rig's carrying arm is armR (the +x side, where POSE.hold puts the hand
+  // at about (+0.40, 0.83, +0.36) in Mum's frame for the 1.74 m adult). Wren is 0.84 m; with legs 'sit' her lowest
+  // point is her torso bottom, 0.27 above her origin, so origin y = 0.56 seats her bottom on that hand while the
+  // upper arm runs up her back. Every hip shot therefore sets Mum's armR: POSE.hold (under Wren) and keeps armL
+  // free (holds the notes, posts the letter). Never put POSE.forward on armR with Wren on the +x side: that arm
+  // pokes straight through her (the "stuck to Mum's hand" bug).
+  const hip = (w, m, side = 1, extraDeg = 0, fwd = 0.36, y = 0.56, lat = 0.38) => {
     const d = m.group.userData.deg || 0, th = d * D2R, rx = Math.cos(th), rz = -Math.sin(th), fx = Math.sin(th), fz = Math.cos(th);
-    w.at(m.group.position.x + rx * side * 0.36 + fx * fwd, y, m.group.position.z + rz * side * 0.36 + fz * fwd).turn(d + extraDeg);
-    w.group.userData.deg = d + extraDeg; return w;
+    w.at(m.group.position.x + rx * side * lat + fx * fwd, y, m.group.position.z + rz * side * lat + fz * fwd).turn(d + extraDeg);
+    w.group.userData.deg = d + extraDeg; w.set({ legs: 'sit' }); return w;
   };
   const face = (p) => V3(p.group.position.x, p.group.position.y + p.height * 0.83, p.group.position.z);
   const lookXZ = (p, x, z) => p.lookAt(x, z);
@@ -171,8 +175,8 @@ export function buildShots(E) {
   { const st = cut(1);
     add({ id: 'S02', at: st, note: 'doorway push-in: starts behind the pantry door jamb (left of frame) and pushes through the opening toward Tess at the fridge', draw(lt, d, t, blit) {
       put(kT, 1.45, -2.6, 28); kT.set({ mood: 'neutral', blink: bio(t), talk: 0, armR: POSE.hold, armL: POSE.down, head: [0, 0, 0] });
-      kM.at(-0.45, 0, -2.0).turn(30); kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.forward, armR: POSE.down });
-      hip(kW, kM, 1, 0.42, 0.30, -20); kW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand' });
+      kM.at(-0.45, 0, -2.0).turn(30); kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
+      hip(kW, kM, 1, -20); kW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer });
       const mv = CAM.through(face(kT), { id: 'S02', dur: d, az: 6, d: 4.7, d1: 2.5, h: 1.42, h1: 1.24, fov: 38, aim: [0, -0.2, 0] });
       kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.55, rimCool: 0.55 }, t, d);
       blit();
@@ -183,10 +187,10 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(2);
     add({ id: 'S03', at: st, note: 'orbit reveal: 36-degree arc around Wren on Mum hip (Wren in front of the arm, facing camera); warm key / cool rim', draw(lt, d, t, blit) {
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, 0.42, 0.30, -16);
+      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16);
       put(kT, 1.45, -2.6, 28); lookXZ(kT, kW.group.position.x, kW.group.position.z);
       kT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down });
-      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward });
+      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
       kW.set({ mood: 'grin', blink: bio(t, 2), talk: 0, armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
       const mv = CAM.orbit(face(kW), { id: 'S03', dur: d, az0: -24, az1: 12, d: 3.1, h: 1.16, fov: 37, aim: [0, -0.08, 0] });
       kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.8, rimCool: 0.9 }, t, d);
@@ -198,11 +202,11 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(3);
     add({ id: 'S04', at: st, note: 'high angle: camera above Wren on Mum hip; she tilts her head up at the lamp and laughs, Mum and Tess look up too; slow push from above', draw(lt, d, t, blit) {
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, 0.42, 0.30, -16);
+      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16);
       put(kT, 1.45, -2.6, 28); lookXZ(kT, kW.group.position.x, kW.group.position.z);
       const up = eio(clamp(lt / 0.8));
       kT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down, head: [0, 22 * up, 0], look: [0, up] });
-      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward, head: [0, 20 * up, 0] });
+      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, head: [0, 20 * up, 0] });
       kW.set({ mood: 'grin', blink: bio(t, 2), talk: 0.2, armL: POSE.down, armR: POSE.up, head: [0, 30 * up, 0], look: [0, up] });
       const mv = CAM.push(face(kW), { id: 'S04', dur: d, az: 14, az1: 4, d: 2.75, d1: 2.35, h: 3.15, h1: 2.95, fov: 37, aim: [0, -0.06, 0] });
       kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.45, rimCool: 0.75 }, t, d);
@@ -215,9 +219,9 @@ export function buildShots(E) {
   { const st = cut(4);
     add({ id: 'S05', at: st, note: 'lateral tracking: Mum walks left-to-right with the blank notes, Wren riding in front of her hip; camera tracks alongside with a slight arc', draw(lt, d, t, blit) {
       const k = eio(clamp(lt / d)), x = lerp(-2.2, -0.1, k);
-      put(kM, x, -1.9, 90); hip(kW, kM, 1, 0.42, 0.30, 0);
-      kM.hold('R', stack); kM.set({ mood: 'smile', blink: bio(t, 1), legs: 'walk', phase: lt * 10, armR: POSE.hold, armL: POSE.hold });
-      kW.set({ mood: 'grin', blink: bio(t, 2), legs: 'stand', armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
+      put(kM, x, -1.9, 90); hip(kW, kM, 1, 0);
+      kM.hold('L', stack); kM.set({ mood: 'smile', blink: bio(t, 1), legs: 'walk', phase: lt * 10, armR: POSE.hold, armL: POSE.hold });
+      kW.set({ mood: 'grin', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
       put(kT, 1.45, -2.6, 28); lookXZ(kT, x, -1.9); kT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down });
       const a0 = V3(-2.2, 1.44, -1.9), a1 = V3(-0.1, 1.44, -1.9);
       const mv = CAM.track(a0, a1, { id: 'S05', dur: d, az: 66, arc: 14, d: 3.9, hRel: -0.06, fov: 38, aim: [0, -0.12, 0] });
@@ -230,11 +234,11 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(5);
     add({ id: 'S06', at: st, note: 'macro-to-town pullback: opens tight on the old yellow note under the magnet, holds, then pulls back to reveal Mum, Wren and Tess at the fridge', draw(lt, d, t, blit) {
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, 0.42, 0.30, -16); kM.hold('R', null);
+      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16); kM.hold('L', null); kM.hold('R', null);
       put(kT, 1.45, -2.6, 28); lookXZ(kT, 2.6, -3.0);
       kT.set({ mood: 'neutral', blink: bio(t), armL: POSE.down, armR: POSE.hold, head: [0, 4, 0] });
-      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward });
-      kW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand' });
+      kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
+      kW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer });
       const poseA = CAM.pose(K.yellowW, { az: -16, d: 1.15, h: 1.04, aim: [0, 0.03, 0] });
       const poseB = CAM.pose(V3(0.55, 1.3, -2.6), { az: -8, d: 5.6, h: 1.55, aim: [0, -0.1, 0] });
       const mv = CAM.pullback(poseA, poseB, { id: 'S06', dur: d, hold: 0.36, fov: 44, wide: true });
@@ -257,11 +261,11 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(7);
     add({ id: 'S08', at: st, note: 'orbit reveal: 30-degree sweep around the family at the night school gate; lit office window and brass hatch behind, both Tess and Mum in frame', draw(lt, d, t, blit) {
-      put(gM, 0.35, -3.95, -8); hip(gW, gM, 1, 0.42, 0.30, 8); gM.hold('L', null);
+      put(gM, 0.35, -3.95, -8); hip(gW, gM, 1, 8); gM.hold('L', null);
       put(gT, -0.95, -3.0, 24);
       gT.set({ mood: 'neutral', blink: bio(t), armL: POSE.down, armR: POSE.down, head: [0, 0, 0] });
-      gM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.hold, armR: POSE.hold, legs: 'stand' });
-      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand' });
+      gM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, legs: 'stand' });
+      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer });
       const mv = CAM.orbit(V3(-0.25, 1.25, -3.45), { id: 'S08', dur: d, az0: -10, az1: 20, d: 5.6, h: 1.45, fov: 43, wide: true, aim: [0, -0.1, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.35, rimCool: 0.8 }, t, d);
       blit();
@@ -272,11 +276,11 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(8);
     add({ id: 'S09', at: st, note: 'low-angle push-in: Mum fills the frame from below with Wren on her hip; the lit school wall and brass hatch loom behind', draw(lt, d, t, blit) {
-      put(gM, 0.35, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, -4); gM.hold('L', null);
+      put(gM, 0.35, -3.95, 4); hip(gW, gM, 1, -4); gM.hold('L', null);
       put(gT, -0.95, -3.05, 26); lookXZ(gT, 0.35, -3.95);
       gT.set({ mood: 'neutral', blink: bio(t), armL: POSE.hold, armR: POSE.down });
-      gM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward, head: [-8, 0, 0], lean: 0 });
-      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 4, 0] });
+      gM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, head: [-8, 0, 0], lean: 0 });
+      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 4, 0] });
       const mv = CAM.push(face(gM), { id: 'S09', dur: d, az: 4, az1: 10, d: 4.4, d1: 2.9, angle: 'low', h1: 0.92, fov: 37, aim: [0, -0.22, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 1.0, rimCool: 1.1 }, t, d);
       blit();
@@ -287,13 +291,13 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(9);
     add({ id: 'S10', at: st, note: 'through-object push-in: starts with the foreground brick pillar on the right third (never covering Mum) and slides past it toward Mum posting the folded note into the brass hatch', draw(lt, d, t, blit) {
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, -4);
+      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, -4);
       put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
       const post = eio(clamp((lt - 0.2) / 1.0));
       gT.set({ mood: 'neutral', blink: bio(t), armL: POSE.hold, armR: POSE.down });
       gM.hold('L', folded);
       gM.set({ mood: 'neutral', blink: bio(t, 1), armL: [70 + 25 * post, 10 + 25 * post], armR: POSE.hold, head: [8, 0, 0], lean: 3 });
-      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 0, 0] });
+      gW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
       const mv = CAM.through(face(gM), { id: 'S10', dur: d, az: 32, az1: 28, d: 4.6, d1: 2.05, h: 1.38, h1: 1.2, fov: 37, aim: [0, -0.14, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.55, rimCool: 0.9 }, t, d);
       blit();
@@ -304,12 +308,12 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(10);
     add({ id: 'S11', at: st, note: 'high-angle reaction snap: Wren freezes on the Ping; her eyes go first and her head follows (eye-lead); camera pushes down on her from above', draw(lt, d, t, blit) {
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, 4); gM.hold('L', folded);
+      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 4); gM.hold('L', folded);
       put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
       gT.set({ mood: 'neutral', blink: bio(t), armL: POSE.hold, armR: POSE.down });
       gM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold });
       const tTurn = 0.14, e = eyeLead(lt, tTurn, -52, { lead: 0.22 }), still = clamp((lt - tTurn) / 0.18);
-      gW.set({ mood: still > 0.6 ? 'shock' : 'neutral', blink: 0, talk: talk(t, 1 - still), armL: POSE.down, armR: POSE.up, legs: 'stand', head: e.head, look: e.look });
+      gW.set({ mood: still > 0.6 ? 'shock' : 'neutral', blink: 0, talk: talk(t, 1 - still), armL: POSE.down, armR: POSE.up, head: e.head, look: e.look });
       const mv = CAM.push(face(gW), { id: 'S11', dur: d, az: -24, az1: -12, d: 3.05, d1: 2.75, h: 3.25, h1: 3.05, fov: 36, aim: [0, -0.06, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.6, rimCool: 1.2 }, t, d);
       blit();
@@ -320,13 +324,13 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(11), wLook = Wd('looked', 11), wLaugh = Wd('laughed', 11);
     add({ id: 'S12', at: st, note: 'eye-level push-in on Wren (from her side of Mum): still after the cough, then she looks up at the light and laughs; Mum and Tess react', draw(lt, d, t, blit) {
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, 0); gM.hold('L', folded);
+      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0); gM.hold('L', folded);
       put(gT, -0.95, -3.1, 22); lookXZ(gT, 0.1, -3.9);
       const up = eio(clamp((t - (wLook - 0.28)) / 0.55));
       const lk = eio(clamp((t - (wLaugh - 0.2)) / 0.4));
       gT.set({ mood: lk > 0.5 ? 'grin' : 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down, head: [0, 16 * up, 0] });
       gM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold, head: [0, 14 * up, 0] });
-      gW.set({ mood: lk > 0.5 ? 'grin' : 'smile', blink: bio(t, 2), talk: 0.35 * lk, armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 26 * up, 0], look: [0, up] });
+      gW.set({ mood: lk > 0.5 ? 'grin' : 'smile', blink: bio(t, 2), talk: 0.35 * lk, armL: POSE.down, armR: POSE.cheer, head: [0, 26 * up, 0], look: [0, up] });
       const mv = CAM.push(face(gW), { id: 'S12', dur: d, az: 12, az1: 6, d: 3.3, d1: 2.55, h: 1.16, h1: 1.10, fov: 35, aim: [0, -0.08, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.55, rimCool: 0.9 }, t, d);
       blit();
@@ -337,11 +341,11 @@ export function buildShots(E) {
   // =====================================================================================================
   { const st = cut(12);
     add({ id: 'S13', at: st, note: 'crane up + back: wide ending on the family at the night school gate, the lit office window and the hatch above them', draw(lt, d, t, blit) {
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, 0); gM.hold('L', null);
+      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0); gM.hold('L', null);
       put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
       gT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down, head: [0, 0, 0] });
       gM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold });
-      gW.set({ mood: 'grin', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 0, 0] });
+      gW.set({ mood: 'grin', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
       const mv = CAM.craneUp(V3(-0.25, 1.25, -3.5), { id: 'S13', dur: d, az: 6, az1: 2, d: 5.2, d1: 7.6, h: 1.3, h1: 4.0, fov: 46, wide: true, aim: [0, 0.55, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.3, rimCool: 1.0 }, t, d);
       blit();
