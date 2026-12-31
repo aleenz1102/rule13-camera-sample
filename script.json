@@ -1,0 +1,31 @@
+{
+  "title": "CAMERA SAMPLE - Rule 13 Town (not for upload)",
+  "voice": "am_liam",
+  "speed": 1.335,
+  "lead": 0.05,
+  "outro": 0.45,
+  "gap": 0.24,
+  "music": "tension",
+  "subs": false,
+  "upper": false,
+  "cast": {
+    "tess": "narrator, 12, Year Seven",
+    "mum": "Tess's mum, a night nurse",
+    "wren": "Tess's sister, ten months old"
+  },
+  "lines": [
+    { "text": "In this town, whatever reason you write on a note from home comes true before the bell." },
+    { "text": "Write bad cold on the line, and your throat closes up before the register." },
+    { "text": "My sister Wren is ten months old, and she has exactly one tooth." },
+    { "text": "She laughs at the ceiling light every single time it flickers." },
+    { "text": "On Sunday nights, Mum signs ten blank notes and leaves them on the fridge." },
+    { "text": "She tucks them under the magnet, right beside the old yellow one." },
+    { "text": "That one says Rule 13, and the name has been scribbled out for years." },
+    { "text": "At eight that night, we stood at the school gate in the cold." },
+    { "text": "Mum wrote on her knee, with Wren on her hip, and I read it upside down." },
+    { "text": "Then she folded it once and posted it through the brass slot." },
+    { "text": "Ping." },
+    { "text": "Wren stopped coughing. Just like that. She looked at the light and laughed." },
+    { "text": "In this town, a note from home always comes true. So Mum writes the reasons now." }
+  ]
+}
