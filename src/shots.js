@@ -55,8 +55,8 @@ function mkGate(E, night) {
   const winM = night ? P.glow('#FFE0A8', 1.25) : new THREE.MeshStandardMaterial({ color: '#A8CCE6', roughness: 0.2, metalness: 0.2, emissive: '#3E5670', emissiveIntensity: 0.25 });
   P.blk(2.62, 1.62, 0.06, winM, 3.2, 2.1, -4.88, sc, 0.02);
   P.blk(0.08, 1.62, 0.1, '#E8DCC4', 3.2, 2.1, -4.84, sc); P.blk(2.62, 0.08, 0.1, '#E8DCC4', 3.2, 2.1, -4.84, sc);
-  const sign = TW.sign3d(['RULE 13 TOWN SCHOOL'], { w: 5.4, h: 0.62, bg: night ? '#1F2A44' : '#22315A', fg: '#FFF3D6', font: '900 64px Inter' });
-  sign.position.set(-0.3, 4.35, -4.9); sc.add(sign);
+  const sign = TW.sign3d(['RULE 13 TOWN SCHOOL'], { w: 4.0, h: 0.56, bg: night ? '#1F2A44' : '#22315A', fg: '#FFF3D6', font: '900 56px Inter' });
+  sign.position.set(-0.2, 4.3, -4.9); sc.add(sign);
   const hatch = P.makeHatch(); hatch.position.set(1.05, 1.38, -4.82); hatch.scale.setScalar(1.15); hatch.visible = night; sc.add(hatch);
   const nb = TW.sign3d(['LOST PROPERTY', 'NOTES OFFICE  >'], { w: 2.4, h: 1.1, bg: '#F2EAD8', fg: '#22315A', font: '800 52px Inter' });
   nb.position.set(1.0, 1.9, -4.92); nb.visible = !night; sc.add(nb);
@@ -71,12 +71,12 @@ function mkGate(E, night) {
     P.blk(0.5, 0.28, 0.5, P.glow('#FFE2A0', 2.0), 3.9, 3.72, -3.3, sc, 0.08);
     const pl = new THREE.PointLight('#FFD59A', 22, 13, 1.7); pl.position.set(3.5, 3.3, -2.6); sc.add(pl);
     // foreground brick pillar: the S10 push slides past it (lit brick, reads as an object not a black wall)
-    P.blk(0.34, 2.9, 0.34, '#8A6A5A', 2.18, 1.45, -1.55, sc, 0.06);
-    P.blk(0.46, 0.24, 0.46, '#A8846E', 2.18, 2.96, -1.55, sc, 0.05);
-    const hl0 = new THREE.PointLight('#FFD9A8', 5.5, 6, 1.8); hl0.position.set(2.9, 2.6, -0.5); sc.add(hl0);
+    P.blk(0.34, 2.9, 0.34, '#8A6A5A', 2.62, 1.45, -1.15, sc, 0.06);
+    P.blk(0.46, 0.24, 0.46, '#A8846E', 2.62, 2.96, -1.15, sc, 0.05);
+    const hl0 = new THREE.PointLight('#FFD9A8', 5.5, 6, 1.8); hl0.position.set(3.1, 2.6, -0.2); sc.add(hl0);
     const hl = new THREE.PointLight('#FFE2A0', 2.4, 4.5, 2); hl.position.set(1.05, 2.25, -4.4); sc.add(hl);
     // a low crate near the pillar so the foreground reads as a gatepost/crate pair
-    P.blk(0.6, 0.6, 0.6, '#3E4A5C', 2.45, 0.3, -1.15, sc, 0.05);
+    P.blk(0.6, 0.6, 0.6, '#3E4A5C', 2.95, 0.3, -0.78, sc, 0.05);
   } else {
     // day: low wall + shrubs to give the crane move foreground parallax
     [-2.4, 2.4].forEach((x) => {
@@ -235,7 +235,7 @@ export function buildShots(E) {
       kT.set({ mood: 'neutral', blink: bio(t), armL: POSE.down, armR: POSE.hold, head: [0, 4, 0] });
       kM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.hold, armR: POSE.forward });
       kW.set({ mood: 'smile', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand' });
-      const poseA = CAM.pose(K.yellowW, { az: -16, d: 0.86, h: 1.04, aim: [0, 0, 0] });
+      const poseA = CAM.pose(K.yellowW, { az: -16, d: 1.15, h: 1.04, aim: [0, 0.03, 0] });
       const poseB = CAM.pose(V3(0.55, 1.3, -2.6), { az: -8, d: 5.6, h: 1.55, aim: [0, -0.1, 0] });
       const mv = CAM.pullback(poseA, poseB, { id: 'S06', dur: d, hold: 0.36, fov: 44, wide: true });
       kit.shoot(K.sc, mv, lt / d, { ...LOOKS.macro, keyWarm: 0.3, rimCool: 0.25 }, t, d);
@@ -286,7 +286,7 @@ export function buildShots(E) {
   // S10 - L9: push in past the foreground gate pillar as Mum posts the note through the brass slot
   // =====================================================================================================
   { const st = cut(9);
-    add({ id: 'S10', at: st, note: 'through-object push-in: starts directly behind the foreground brick pillar (it fills the left edge) and slides past it toward Mum posting the folded note into the brass hatch', draw(lt, d, t, blit) {
+    add({ id: 'S10', at: st, note: 'through-object push-in: starts with the foreground brick pillar on the right third (never covering Mum) and slides past it toward Mum posting the folded note into the brass hatch', draw(lt, d, t, blit) {
       put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0.42, 0.30, -4);
       put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
       const post = eio(clamp((lt - 0.2) / 1.0));
@@ -342,7 +342,7 @@ export function buildShots(E) {
       gT.set({ mood: 'smile', blink: bio(t), armL: POSE.hold, armR: POSE.down, head: [0, 0, 0] });
       gM.set({ mood: 'smile', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold });
       gW.set({ mood: 'grin', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, legs: 'stand', head: [0, 0, 0] });
-      const mv = CAM.craneUp(V3(-0.25, 1.25, -3.5), { id: 'S13', dur: d, az: 6, az1: 2, d: 5.2, d1: 8.4, h: 1.3, h1: 5.3, fov: 46, wide: true, aim: [0, -0.1, 0] });
+      const mv = CAM.craneUp(V3(-0.25, 1.25, -3.5), { id: 'S13', dur: d, az: 6, az1: 2, d: 5.2, d1: 7.6, h: 1.3, h1: 4.0, fov: 46, wide: true, aim: [0, 0.55, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.3, rimCool: 1.0 }, t, d);
       blit();
     } }); }
