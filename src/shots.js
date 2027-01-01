@@ -174,7 +174,7 @@ export function buildShots(E) {
       sitUp(tess, BX_L, 0.03); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, head: [0, -4, 0], look: [0, 0] });
       wren.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 12, 0] });
-      const mv = CAM.crane(V3(0, 1.45, -4.85), { id: 'S01', dur: d, az: 0, az1: 0, d: 7.0, d1: 5.4, h: 3.55, h1: 1.95, fov: 46, wide: true, aim: [0, -0.36, 0] });
+      const mv = CAM.crane(V3(0, 1.45, -4.85), { id: 'S01', dur: d, az: 0, az1: 0, d: 9.1, d1: 7.02, h: 3.55, h1: 1.95, fov: 50, wide: true, aim: [0, -0.36, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.55, rimCool: 0.65 }, t, d);
       blit();
     } }); }
@@ -191,7 +191,7 @@ export function buildShots(E) {
       const k = eio(clamp((lt - d * 0.28) / (d * 0.42)));
       N.locket.position.set(lerp(-0.62, 0.62, k), 0.16 + 0.10 * Math.sin(Math.PI * k), -4.15);
       N.locket.rotation.set(0, k * 0.8, 0);
-      const mv = CAM.push(V3(0, 0.55, -4.15), { id: 'S02', dur: d, az: 11, az1: -7, d: 3.25, d1: 2.25, h: 1.55, h1: 1.08, fov: 38, aim: [0, -0.12, 0] });
+      const mv = CAM.push(V3(0, 0.55, -4.15), { id: 'S02', dur: d, az: 11, az1: -7, d: 4.23, d1: 2.93, h: 1.55, h1: 1.08, fov: 42, aim: [0, -0.12, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.45, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -207,7 +207,7 @@ export function buildShots(E) {
       jonah.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.hold, head: [0, 12, 0] });
       const pulse = 0.9 + 0.25 * Math.sin(lt * 9);
       pillowPad.scale.setScalar(1.35 + 0.06 * pulse); pillowPad.rotation.y = -0.35 + 0.06 * Math.sin(lt * 3);
-      const mv = CAM.push(V3(-2.8, 0.95, -5.2), { id: 'S03', dur: d, az: -18, az1: -6, d: 3.35, d1: 2.3, h: 1.5, h1: 1.15, fov: 38, aim: [0, -0.16, 0] });
+      const mv = CAM.push(V3(-2.8, 0.95, -5.2), { id: 'S03', dur: d, az: -18, az1: -6, d: 4.36, d1: 2.99, h: 1.5, h1: 1.15, fov: 42, aim: [0, -0.16, 0] });
       kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.5, rimCool: 0.75 }, t, d);
       blit();
     } }); }
@@ -225,7 +225,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       if (lt > d * 0.15) maya.set({ mood: lt > d * 0.6 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [92 + 18 * up, 10], armR: [120 + 30 * k, 22], head: [-4, 6, -7], look: [-0.4, 0.2] });
       else maya.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 10, 0] });
-      const mv = CAM.orbit(face(maya), { id: 'S04', dur: d, az0: -20, az1: 8, d: 3.35, h: 1.50, fov: 39, aim: [0, -0.18, 0] });
+      const mv = CAM.orbit(face(maya), { id: 'S04', dur: d, az0: -20, az1: 8, d: 4.36, h: 1.50, fov: 43, aim: [0, -0.18, 0] });
       kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.7, rimCool: 0.6 }, t, d);
       blit();
     } }); }
@@ -239,7 +239,7 @@ export function buildShots(E) {
       D.clock.userData.set(0, 0);
       const tr = Math.sin(lt * 38) * 0.012 * (1 - 0.4 * clamp(lt / d));
       dog.position.set(-0.42 + tr, 0, -3.95); dog.rotation.y = 0.06 * Math.sin(lt * 9);
-      const mv = CAM.push(V3(-0.16, 0.62, -3.95), { id: 'S05', dur: d, az: -34, az1: -20, d: 3.7, d1: 2.65, h: 1.10, h1: 0.66, fov: 39, aim: [0, -0.08, 0] });
+      const mv = CAM.push(V3(-0.16, 0.62, -3.95), { id: 'S05', dur: d, az: -34, az1: -20, d: 4.81, d1: 3.44, h: 1.10, h1: 0.66, fov: 43, aim: [0, -0.08, 0] });
       kit.shoot(D.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.42, rimCool: 0.95 }, t, d);
       blit();
     } }); }
@@ -256,7 +256,7 @@ export function buildShots(E) {
       const tie = eio(clamp(lt / (d * 0.7)));
       priya.set({ mood: lt > d * 0.6 ? 'worried' : 'determined', blink: bio(t, 2), talk: talk(t), armL: [88 + 28 * tie, 28], armR: [72 + 24 * tie, 8], legs: 'sit', head: [-6, 8, 0], look: [-0.6, 0.2] });
       postScarf.position.set(-3.48, 1.18 + 0.02 * Math.sin(lt * 11), -5.70);
-      const mv = CAM.push(V3(-2.8, 1.12, -5.15), { id: 'S06', dur: d, az: 22, az1: 10, d: 3.45, d1: 2.5, h: 1.62, h1: 1.30, fov: 38, aim: [0, -0.13, 0] });
+      const mv = CAM.push(V3(-2.8, 1.12, -5.15), { id: 'S06', dur: d, az: 22, az1: 10, d: 4.49, d1: 3.25, h: 1.62, h1: 1.30, fov: 42, aim: [0, -0.13, 0] });
       kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.6, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -272,7 +272,7 @@ export function buildShots(E) {
       sitUp(priya, BX_L, 0.04); priya.turn(0);
       priya.hold('L', priyaScarf); priya.hold('R', socks);
       priya.set({ mood: 'shock', blink: bio(t, 2), talk: talk(t), armL: [128 + 8 * Math.sin(lt * 7), 26], armR: [118, 20], legs: 'sit', head: [0, 8, 0], look: [0, 0.1] });
-      const mv = CAM.orbit(V3(-2.55, 1.18, -5.12), { id: 'S07', dur: d, az0: -24, az1: 8, d: 3.15, h: 2.65, fov: 37, aim: [0, -0.12, 0] });
+      const mv = CAM.orbit(V3(-2.55, 1.18, -5.12), { id: 'S07', dur: d, az0: -24, az1: 8, d: 4.09, h: 2.65, fov: 41, aim: [0, -0.12, 0] });
       kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.55, rimCool: 0.75 }, t, d);
       blit();
     } }); }
@@ -288,7 +288,7 @@ export function buildShots(E) {
       sitUp(tess, BX_L, 0.05); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       const k = eio(clamp(lt / d));
       tess.set({ mood: k > 0.35 ? 'scared' : 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, 0, 0], look: [0, 0.08] });
-      const mv = CAM.push(V3(-2.55, 1.18, -5.05), { id: 'S08', dur: d, az: 7, az1: 2, d: 2.75, d1: 2.15, h: 1.42, h1: 1.30, fov: 35, aim: [0, -0.10, 0] });
+      const mv = CAM.push(V3(-2.55, 1.18, -5.05), { id: 'S08', dur: d, az: 7, az1: 2, d: 3.58, d1: 2.79, h: 1.42, h1: 1.30, fov: 39, aim: [0, -0.10, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.9 }, t, d);
       blit();
     } }); }
@@ -303,7 +303,7 @@ export function buildShots(E) {
       N.locket.position.set(-2.02, 0.99, -4.70); N.locket.rotation.set(0, 0, 0.1);
       sitUp(tess, BX_L, 0.04); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, -12, 0], look: [-0.6, 0] });
-      const mv = CAM.orbit(V3(0, 1.35, -4.85), { id: 'S09', dur: d, az0: -15, az1: 13, d: 5.25, h: 1.78, fov: 45, wide: true, aim: [0, -0.32, 0] });
+      const mv = CAM.orbit(V3(0, 1.35, -4.85), { id: 'S09', dur: d, az0: -15, az1: 13, d: 6.83, h: 1.78, fov: 49, wide: true, aim: [0, -0.32, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.55, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -319,7 +319,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       N.locket.position.set(lerp(-2.42, 2.42, k), 0.98 + 0.46 * Math.sin(Math.PI * k), -4.86);
       N.locket.rotation.set(0, k * 1.6, 0.22 * Math.sin(k * Math.PI * 2));
-      const mv = CAM.track(V3(-2.15, 1.05, -5.0), V3(2.15, 1.05, -5.0), { id: 'S10', dur: d, az: 0, arc: 0, d: 2.75, hRel: 0.30, fov: 40, aim: [0, -0.06, 0] });
+      const mv = CAM.track(V3(-2.15, 1.05, -5.0), V3(2.15, 1.05, -5.0), { id: 'S10', dur: d, az: 0, arc: 0, d: 3.58, hRel: 0.39, fov: 44, aim: [0, -0.06, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.7, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -339,7 +339,7 @@ export function buildShots(E) {
       const wrist = V3(-2.30, 1.02 + 0.02 * k, -4.82), lock = V3(-2.08, 1.02 + 0.06 * k, -4.72);
       N.string.userData.setEnds(wrist, lock);
       tess.set({ mood: k > 0.5 ? 'determined' : 'worried', blink: bio(t, 0), talk: talk(t), armL: [58 + 10 * k, 10], armR: [84 + 10 * k, -6], legs: 'sit', head: [0, 6, 0], look: [0.25, -0.3] });
-      const mv = CAM.push(V3(-2.42, 1.16, -5.05), { id: 'S11', dur: d, az: -16, az1: -4, d: 3.1, d1: 2.28, h: 1.56, h1: 1.32, fov: 38, aim: [0, -0.18, 0] });
+      const mv = CAM.push(V3(-2.42, 1.16, -5.05), { id: 'S11', dur: d, az: -16, az1: -4, d: 4.03, d1: 2.96, h: 1.56, h1: 1.32, fov: 42, aim: [0, -0.18, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.75, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -359,7 +359,7 @@ export function buildShots(E) {
       sitUp(wren, BX_R, 0.06); wren.set({ mood: 'smug', blink: bio(t, 1), talk: 0, armL: [96, 12], armR: [50, 16], legs: 'sit', head: [0, -16, 0], look: [-0.7, 0] });
       N.locket.position.set(tx + 0.26, 1.01, tz - 0.06); N.locket.rotation.set(0.1, 0.2, 0.2);
       N.string.userData.setEnds(V3(tx + 0.10, 1.02, tz - 0.02), V3(2.12, 1.21, -4.82));
-      const mv = CAM.track(V3(-0.62, 0.98, -3.78), V3(0.88, 0.98, -3.78), { id: 'S12', dur: d, az: 24, arc: 14, d: 4.05, hRel: 0.10, fov: 40, aim: [0, -0.22, 0] });
+      const mv = CAM.track(V3(-0.62, 0.98, -3.78), V3(0.88, 0.98, -3.78), { id: 'S12', dur: d, az: 24, arc: 14, d: 5.26, hRel: 0.13, fov: 44, aim: [0, -0.22, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.65, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -375,7 +375,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       wren.set({ mood: k > 0.45 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [100, 14], armR: [82, -6], legs: 'sit', head: [0, -10, -4], look: [0.5, 0] });
       N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
-      const mv = CAM.push(face(wren), { id: 'S13', dur: d, az: 20, az1: 10, d: 3.0, d1: 2.28, h: 1.44, h1: 1.32, fov: 37, aim: [0, -0.15, 0] });
+      const mv = CAM.push(face(wren), { id: 'S13', dur: d, az: 20, az1: 10, d: 3.9, d1: 2.96, h: 1.44, h1: 1.32, fov: 41, aim: [0, -0.15, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.95 }, t, d);
       blit();
     } }); }
@@ -391,7 +391,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       wren.set({ mood: 'smug', blink: bio(t, 1), talk: talk(t, 1), armL: [100, 14], armR: [96 + 8 * k, -4], legs: 'sit', head: [0, -8 - 4 * k, -6], look: [0.45, 0.05] });
       N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
-      const mv = CAM.orbit(face(wren), { id: 'S14', dur: d, az0: 18, az1: -6, d: 2.72, h: 1.40, fov: 36, aim: [0, -0.13, 0] });
+      const mv = CAM.orbit(face(wren), { id: 'S14', dur: d, az0: 18, az1: -6, d: 3.54, h: 1.40, fov: 40, aim: [0, -0.13, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.8, rimCool: 1.0 }, t, d);
       blit();
     } }); }
@@ -412,7 +412,7 @@ export function buildShots(E) {
       tess.set({ mood: 'cry', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.7) % 1, armL: [34, 20], armR: [78, 4], legs: 'sit', lean: 10, head: [0, 16, 0], look: [0.3, 0.2] });
       N.locket.position.set(-2.0, 0.99, -4.68); N.locket.rotation.set(0.1, 0.3, 0.15);
       N.string.userData.setEnds(V3(1.44, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
-      const mv = CAM.craneUp(V3(0.25, 1.35, -4.55), { id: 'S15', dur: d, az: 0, az1: 0, d: 5.15, d1: 6.45, h: 1.85, h1: 3.42, fov: 46, wide: true, aim: [0, -0.36, 0] });
+      const mv = CAM.craneUp(V3(0.25, 1.35, -4.55), { id: 'S15', dur: d, az: 0, az1: 0, d: 6.7, d1: 8.38, h: 1.85, h1: 3.42, fov: 50, wide: true, aim: [0, -0.36, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.5, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -430,7 +430,7 @@ export function buildShots(E) {
       tess.set({ mood: k > 0.3 ? 'cry' : 'scared', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.8) % 1, armL: [34, 20], armR: [70, 4], legs: 'sit', lean: 8, head: [0, 6 + 6 * k, 0], look: [0.3, 0.25] });
       N.locket.position.set(-2.0, 0.99, -4.68);
       N.string.userData.setEnds(V3(1.46, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
-      const mv = CAM.push(V3(1.28, 1.18, -3.86), { id: 'S16', dur: d, az: 16, az1: 6, d: 2.85, d1: 2.08, h: 1.28, h1: 1.12, fov: 36, aim: [0, -0.10, 0] });
+      const mv = CAM.push(V3(1.28, 1.18, -3.86), { id: 'S16', dur: d, az: 16, az1: 6, d: 3.71, d1: 2.7, h: 1.28, h1: 1.12, fov: 40, aim: [0, -0.10, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.85, rimCool: 0.9 }, t, d);
       blit();
     } }); }
