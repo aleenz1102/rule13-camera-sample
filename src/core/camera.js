@@ -134,6 +134,13 @@ export const CAM = {
     const kt = (p) => e(clamp((p - hold) / Math.max(0.15, 1 - hold)));
     return plan('pullback', { ...o, macro: true, wide: !!o.wide }, { pos: poseA.pos.clone(), tgt: poseA.tgt.clone() }, { pos: poseB.pos.clone(), tgt: poseB.tgt.clone() }, poseA.tgt, poseB.tgt, { kt, hold });
   },
+
+  /** Free authored move: explicit from/to camera positions and at/at2 look-at points, one eased path.
+   *  Used when porting older shot code: the caller already passes an eased progress (set ease: 'linear'). */
+  free(from, to, at, at2, o = {}) {
+    const p0 = { pos: from.clone(), tgt: at.clone() }, p1 = { pos: to.clone(), tgt: (at2 || at).clone() };
+    return plan(o.kind || 'move', o, p0, p1, at, at2 || at);
+  },
 };
 
 function plan(kind, o, p0, p1, subj0, subj1, extra = {}) {
