@@ -1,85 +1,103 @@
 {
- "duration": 35.241,
+ "duration": 33.697,
  "voice": "am_liam",
  "speed": 1.335,
  "lines": [
   {
    "i": 0,
-   "text": "In this town, whatever reason you write on a note from home comes true before the bell.",
-   "start": 0.05,
-   "end": 3.071
+   "text": "In this town, brothers and sisters who share a room swap sides at midnight.",
+   "start": 0.02,
+   "end": 2.829
   },
   {
    "i": 1,
-   "text": "Write bad cold on the line, and your throat closes up before the register.",
-   "start": 3.311,
-   "end": 6.062
+   "text": "Whatever you leave on your side belongs to the other one for good.",
+   "start": 3.029,
+   "end": 5.435
   },
   {
    "i": 2,
-   "text": "My sister Wren is ten months old, and she has exactly one tooth.",
-   "start": 6.302,
-   "end": 8.897
+   "text": "Jonah left his game under his pillow.",
+   "start": 5.635,
+   "end": 7.099
   },
   {
    "i": 3,
-   "text": "She laughs at the ceiling light every single time it flickers.",
-   "start": 9.137,
-   "end": 11.293
+   "text": "By morning, his sister had beaten his high score.",
+   "start": 7.299,
+   "end": 9.224
   },
   {
    "i": 4,
-   "text": "On Sunday nights, Mum signs ten blank notes and leaves them on the fridge.",
-   "start": 11.533,
-   "end": 14.178
+   "text": "The Smiths' dog won't cross the carpet line after twelve.",
+   "start": 9.424,
+   "end": 11.64
   },
   {
    "i": 5,
-   "text": "She tucks them under the magnet, right beside the old yellow one.",
-   "start": 14.418,
-   "end": 16.792
+   "text": "A Year Nine girl tied her scarf to the bedpost.",
+   "start": 11.84,
+   "end": 13.735
   },
   {
    "i": 6,
-   "text": "That one says Rule 13, and the name has been scribbled out for years.",
-   "start": 17.032,
-   "end": 19.741
+   "text": "She woke up holding half a scarf. And her brother's socks.",
+   "start": 13.935,
+   "end": 16.264
   },
   {
    "i": 7,
-   "text": "At eight that night, we stood at the school gate in the cold.",
-   "start": 19.981,
-   "end": 21.946
+   "text": "But me?",
+   "start": 16.464,
+   "end": 17.049
   },
   {
    "i": 8,
-   "text": "Mum wrote on her knee, with Wren on her hip, and I read it upside down.",
-   "start": 22.186,
-   "end": 24.868
+   "text": "I'm Tess. I share with my little sister, Wren.",
+   "start": 17.249,
+   "end": 18.974
   },
   {
    "i": 9,
-   "text": "Then she folded it once and posted it through the brass slot.",
-   "start": 25.108,
-   "end": 27.36
+   "text": "Mum's locket sleeps on my side. Every midnight, it's on hers.",
+   "start": 19.174,
+   "end": 21.89
   },
   {
    "i": 10,
-   "text": "Ping.",
-   "start": 27.6,
-   "end": 28.124
+   "text": "So I tied a string from my wrist to the locket.",
+   "start": 22.09,
+   "end": 23.893
   },
   {
    "i": 11,
-   "text": "Wren stopped coughing. Just like that. She looked at the light and laughed.",
-   "start": 28.364,
-   "end": 31.023
+   "text": "At midnight, the swap took me across the line too.",
+   "start": 24.093,
+   "end": 26.037
   },
   {
    "i": 12,
-   "text": "In this town, a note from home always comes true. So Mum writes the reasons now.",
-   "start": 31.263,
-   "end": 34.551
+   "text": "Wren was already holding the other end.",
+   "start": 26.237,
+   "end": 27.757
+  },
+  {
+   "i": 13,
+   "text": "\"You left yourself on your side,\" she said.",
+   "start": 27.957,
+   "end": 29.689
+  },
+  {
+   "i": 14,
+   "text": "In this town, whatever you leave on your side belongs to the other one.",
+   "start": 29.889,
+   "end": 32.325
+  },
+  {
+   "i": 15,
+   "text": "For good.",
+   "start": 32.525,
+   "end": 33.147
   }
  ]
 }

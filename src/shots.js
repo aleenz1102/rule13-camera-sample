@@ -1,15 +1,10 @@
-// RULE 13 TOWN - CAMERA PROOF SAMPLE (not an episode, not for upload)
-// 13 shots / ~35 s. Shows the engine camera kit (src/core/camera.js) in the places the owner called out:
-//   S01 crane down (wide) + dolly in              S08 orbit reveal at the night gate
-//   S02 doorway push-in (past a foreground jamb)  S09 low-angle push (Mum / Wren)
-//   S03 orbit reveal around Wren (warm key/cool rim) S10 push past a foreground pillar to the brass hatch
-//   S04 high angle on Wren looking at the light   S11 high-angle snap reaction + eye-lead (Ping)
-//   S05 lateral tracking shot (Mum walking)       S12 eye-level push on Wren (reaction)
-//   S06 macro note -> room pullback (fridge)      S13 crane up + back (wide ending)
-//   S07 true prop macro (yellow Rule 13 note, fov 30)
-// Every shot is ONE smooth eased camera path built around its subject; no alternating side kick, no +-x arc.
-// Staging rule learned from the first probe: Wren on Mum's hip sits FORWARD of Mum's arm (fwd 0.30) so she is
-// never buried behind it, and every Wren shot frames her from her own side of Mum.
+// RULE 13 TOWN - CASE 06 REVIEW SAMPLE (not an episode, not for upload)
+// 16 shots / ~34 s. Shows the Case 06 format tweaks on the room-swap-midnight rule:
+//   * rule + trade in the first 5.5 s, frame 0 already shows the split room and midnight clock
+//   * three fast examples in 5 lines (Jonah, the Smiths' dog, Priya in Year Nine), then "But me?" at ~16.5 s
+//   * one look per character, faces change on every beat, three readable in-world text props per room
+//   * keyword captions in one bottom layer (CAP.y 1530, subs: false), accent colour from script.json
+//   * the turn is the rule read literally: Tess ties herself to what she leaves on her side
 import * as THREE from 'three';
 import { clamp, lerp, eio, eo, eob } from './core/lib.js';
 import { L, Le, Wd, T } from './core/timing.js';
@@ -23,354 +18,420 @@ import * as P from './props13.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const D2R = Math.PI / 180;
 const talk = (t, on = 1) => (on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : 0);
-const blink = (t, off = 0) => (((t + off) % 3.2) < 0.12 ? 1 : 0);
-// natural per-actor blink (own period 2.6-4.6 s, own phase, occasional double-blink); k = actor index
 const bio = (t, k = 0) => naturalBlink(t, k + 1);
-const mix = (a, b, k) => a.clone().lerp(b, k);
+const GOLD = '#E8B84A';
+const goldMat = () => new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.7, roughness: 0.28, emissive: '#5A3A08', emissiveIntensity: 0.4 });
 
-const LOOK = {
-  tess: { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#2B1B12', top: 'jacket', shirt: '#E0A62A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#C8302E', extra: ['freckles'] },
-  mum: { skin: SKIN.tan, hair: 'bun', hairCol: '#1B1410', top: 'jacket', shirt: '#2F6B4F', shirt2: '#E9DFC8', sleeves: 'long', pants: '#3A3F4A', shoes: '#E8E2D4', extra: ['blush'] },
-  wren: { kid: true, skin: SKIN.fair, hair: 'fringe', hairCol: '#7A5630', top: 'tee', shirt: '#F3E6CC', shirt2: '#E7D6B4', sleeves: 'long', pants: '#EAD9BC', shoes: '#F3E6CC', extra: ['blush'] },
+const LOOKS = {
+  tess: { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#2B1B12', top: 'jacket', shirt: '#E0A62A', shirt2: '#FFF3D0', sleeves: 'long', pants: '#2B3550', shoes: '#C8302E', extra: ['freckles'] },
+  wren: { kid: true, skin: SKIN.fair, hair: 'curly', hairCol: '#6B3F1E', top: 'hoodie', shirt: '#7D55B8', shirt2: '#F3E6FF', sleeves: 'long', pants: '#2B2040', shoes: '#F2C230', extra: ['blush'] },
+  jonah: { kid: true, skin: SKIN.tan, hair: 'short', hairCol: '#2A1D16', hat: 'cap', hatCol: '#2F6FD6', top: 'tee', shirt: '#2FA6A0', shirt2: '#E9F6FF', sleeves: 'short', pants: '#2B3550', shoes: '#F2C230', extra: [] },
+  maya: { kid: true, skin: SKIN.brown, hair: 'bun', hairCol: '#1B1410', top: 'hoodie', shirt: '#C8483F', shirt2: '#FFE7D6', sleeves: 'long', pants: '#2B2040', shoes: '#F3EAD8', extra: [] },
+  priya: { kid: true, skin: SKIN.tan, hair: 'long', hairCol: '#1B1410', top: 'sweater', shirt: '#3F8F5C', shirt2: '#E8F5E4', sleeves: 'long', pants: '#2B3550', shoes: '#F3EAD8', extra: [] },
+  dev: { kid: true, skin: SKIN.tan, hair: 'short', hairCol: '#1B1410', top: 'tee', shirt: '#3D6FA8', shirt2: '#E8F0FA', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4', extra: [] },
 };
-const HEIGHT = { tess: 1.32, mum: 1.74, wren: 0.84 };
-const person = (k) => new Blocky({ ...LOOK[k], extra: [...(LOOK[k].extra || [])] }, { height: HEIGHT[k] });
+const HEIGHT = { tess: 1.32, wren: 1.20, jonah: 1.26, maya: 1.28, priya: 1.38, dev: 1.24 };
+const person = (k) => new Blocky({ ...LOOKS[k], extra: [...(LOOKS[k].extra || [])] }, { height: HEIGHT[k] });
 
-function mkGate(E, night) {
-  const sc = new THREE.Scene();
-  sc.background = new THREE.Color(night ? '#0B1224' : '#A9C8E8');
-  sc.environment = E.envMap; sc.environmentIntensity = night ? 0.22 : 0.4;
-  const gr = new THREE.Mesh(new THREE.PlaneGeometry(44, 36), mat({ color: night ? '#2A3247' : '#8E9A8A', roughness: 0.95 }));
-  gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; sc.add(gr);
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 28), mat({ color: night ? '#46506A' : '#C4C2B8', roughness: 0.9 }));
-  path.rotation.x = -Math.PI / 2; path.position.set(0, 0.012, 1); path.receiveShadow = true; sc.add(path);
-  // school wall
-  P.blk(15, 5.4, 0.7, night ? '#3D3A5C' : '#B56A4C', 0, 2.7, -5.4, sc, 0.05);
-  P.blk(15.4, 0.35, 0.95, night ? '#1C2238' : '#E8DCC4', 0, 5.3, -5.4, sc, 0.05);
-  P.blk(15.1, 0.55, 0.82, night ? '#2B3350' : '#7E8894', 0, 0.28, -5.35, sc, 0.04);
-  // door (left)
-  P.blk(1.7, 2.7, 0.16, night ? '#25324F' : '#2E5A52', -3.6, 1.36, -4.98, sc, 0.05);
-  P.blk(1.95, 0.18, 0.3, '#E8DCC4', -3.6, 2.8, -4.95, sc, 0.03);
-  // office window (right) - lit at night
-  P.blk(3.0, 2.0, 0.14, '#E8DCC4', 3.2, 2.1, -4.97, sc, 0.04);
-  const winM = night ? P.glow('#FFE0A8', 1.25) : new THREE.MeshStandardMaterial({ color: '#A8CCE6', roughness: 0.2, metalness: 0.2, emissive: '#3E5670', emissiveIntensity: 0.25 });
-  P.blk(2.62, 1.62, 0.06, winM, 3.2, 2.1, -4.88, sc, 0.02);
-  P.blk(0.08, 1.62, 0.1, '#E8DCC4', 3.2, 2.1, -4.84, sc); P.blk(2.62, 0.08, 0.1, '#E8DCC4', 3.2, 2.1, -4.84, sc);
-  const sign = TW.sign3d(['RULE 13 TOWN SCHOOL'], { w: 4.0, h: 0.56, bg: night ? '#1F2A44' : '#22315A', fg: '#FFF3D6', font: '900 56px Inter' });
-  sign.position.set(-0.2, 4.3, -4.9); sc.add(sign);
-  const hatch = P.makeHatch(); hatch.position.set(1.05, 1.38, -4.82); hatch.scale.setScalar(1.15); hatch.visible = night; sc.add(hatch);
-  const nb = TW.sign3d(['LOST PROPERTY', 'NOTES OFFICE  >'], { w: 2.4, h: 1.1, bg: '#F2EAD8', fg: '#22315A', font: '800 52px Inter' });
-  nb.position.set(1.0, 1.9, -4.92); nb.visible = !night; sc.add(nb);
-  [-4.7, 4.7].forEach((x) => {
-    P.blk(0.55, 3.0, 0.55, night ? '#3A3F58' : '#D8CDB6', x, 1.5, -4.5, sc, 0.06);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), mat({ color: night ? '#2A2F46' : '#B8A98C', roughness: 0.6 }));
-    cap.position.set(x, 3.2, -4.5); cap.castShadow = true; sc.add(cap);
-  });
-  if (night) {
-    // gatehouse lamp
-    P.blk(0.14, 3.6, 0.14, '#232838', 3.9, 1.8, -3.3, sc, 0.03);
-    P.blk(0.5, 0.28, 0.5, P.glow('#FFE2A0', 2.0), 3.9, 3.72, -3.3, sc, 0.08);
-    const pl = new THREE.PointLight('#FFD59A', 22, 13, 1.7); pl.position.set(3.5, 3.3, -2.6); sc.add(pl);
-    // foreground brick pillar: the S10 push slides past it (lit brick, reads as an object not a black wall)
-    P.blk(0.34, 2.9, 0.34, '#8A6A5A', 2.62, 1.45, -1.15, sc, 0.06);
-    P.blk(0.46, 0.24, 0.46, '#A8846E', 2.62, 2.96, -1.15, sc, 0.05);
-    const hl0 = new THREE.PointLight('#FFD9A8', 5.5, 6, 1.8); hl0.position.set(3.1, 2.6, -0.2); sc.add(hl0);
-    const hl = new THREE.PointLight('#FFE2A0', 2.4, 4.5, 2); hl.position.set(1.05, 2.25, -4.4); sc.add(hl);
-    // a low crate near the pillar so the foreground reads as a gatepost/crate pair
-    P.blk(0.6, 0.6, 0.6, '#3E4A5C', 2.95, 0.3, -0.78, sc, 0.05);
-  } else {
-    // day: low wall + shrubs to give the crane move foreground parallax
-    [-2.4, 2.4].forEach((x) => {
-      P.blk(2.2, 0.75, 0.4, '#C8B89C', x, 0.38, 0.4, sc, 0.06);
-      const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), mat({ color: '#4F8A55', roughness: 0.9 })); bush.position.set(x + 0.6, 0.9, 0.4); bush.castShadow = true; sc.add(bush);
-    });
-  }
-  sc.add(new THREE.HemisphereLight(night ? '#3C4C86' : '#E6F0FA', night ? '#141826' : '#6A6454', night ? 0.55 : 1.05));
-  const sun = new THREE.DirectionalLight(night ? '#9FB4E8' : '#FFF3DC', night ? 0.85 : 1.65);
-  sun.position.set(night ? -5 : 6, night ? 7 : 10, night ? 2 : 8); sun.target.position.set(0, 1, -3); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -4, near: 0.5, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.camera.updateProjectionMatrix();
-  sc.add(sun, sun.target);
-  return { sc, hatch };
+// ---------------------------------------------------------------------------------------------------------
+// Props
+// ---------------------------------------------------------------------------------------------------------
+function makeLocket() {
+  const g = new THREE.Group(), gold = goldMat();
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.055, 28), gold); disc.rotation.x = Math.PI / 2; g.add(disc);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.112, 28), new THREE.MeshStandardMaterial({ color: '#8E2F3A', roughness: 0.45 })); face.position.z = 0.032; g.add(face);
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshStandardMaterial({ color: '#FFE3B0', emissive: '#FFE3B0', emissiveIntensity: 0.45, roughness: 0.4 })); heart.position.set(0, 0.012, 0.036); heart.scale.set(1.15, 1, 0.35); g.add(heart);
+  [-1, 1].forEach((s) => { const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), heart.material); lobe.position.set(s * 0.034, 0.038, 0.037); lobe.scale.set(1, 1, 0.35); g.add(lobe); });
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 8, 16), gold); loop.position.y = 0.17; g.add(loop);
+  const chain = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.008, 6, 28), gold); chain.position.y = 0.12; chain.rotation.x = 0.6; g.add(chain);
+  return g;
+}
+function makeString() {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 8), new THREE.MeshStandardMaterial({ color: '#FF5238', emissive: '#FF3A20', emissiveIntensity: 1.0, roughness: 0.45 }));
+  m.userData.setEnds = (a, b) => { const d = new THREE.Vector3().subVectors(b, a), len = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, len, 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+  return m;
+}
+function makeController() {
+  const g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: '#232838', roughness: 0.45, metalness: 0.2 });
+  P.blk(0.40, 0.07, 0.20, dark, 0, 0, 0, g, 0.04);
+  [-0.17, 0.17].forEach((x) => { const grip = P.blk(0.13, 0.09, 0.27, dark, x, -0.01, 0.03, g, 0.05); grip.rotation.z = x < 0 ? -0.35 : 0.35; });
+  [[-0.11, '#FF5238'], [-0.04, '#FFD43B'], [0.06, '#4FC3F7'], [0.13, '#7ED957']].forEach(([x, c]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.7 })); b.position.set(x, 0.055, 0.02); g.add(b); });
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.07, 10), new THREE.MeshStandardMaterial({ color: '#11141E' })); stick.position.set(0.04, 0.075, -0.04); g.add(stick);
+  return g;
+}
+function makeSocks() {
+  const g = new THREE.Group(), white = '#F4F1E8', blue = '#2F6FD6';
+  [-0.08, 0.08].forEach((x, i) => { P.blk(0.11, 0.30, 0.06, white, x, 0, 0, g, 0.03).rotation.z = i ? 0.2 : -0.15; P.blk(0.12, 0.07, 0.07, blue, x, 0.10, 0.005, g, 0.02).rotation.z = i ? 0.2 : -0.15; P.blk(0.11, 0.09, 0.14, white, x + (i ? 0.05 : -0.04), -0.17, 0.03, g, 0.03); });
+  return g;
+}
+function makeScarfPiece() {
+  const g = new THREE.Group();
+  P.blk(0.16, 0.62, 0.05, '#3F8F5C', 0, 0, 0, g, 0.02);
+  P.blk(0.18, 0.08, 0.06, '#E8F5E4', 0, 0.24, 0, g, 0.02); P.blk(0.18, 0.08, 0.06, '#E8F5E4', 0, -0.24, 0, g, 0.02);
+  return g;
+}
+function makeDog() {
+  const g = new THREE.Group(), brown = '#8B5E3C', dark = '#5E3E26', cream = '#E9D2AE';
+  P.blk(0.95, 0.50, 0.44, brown, 0, 0.58, 0, g, 0.16);                         // body
+  P.blk(0.50, 0.46, 0.46, brown, 0.58, 0.88, 0, g, 0.16);                      // head
+  P.blk(0.26, 0.20, 0.30, cream, 0.86, 0.80, 0, g, 0.09);                      // snout
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: '#1A1410', roughness: 0.35 })); nose.position.set(1.02, 0.86, 0); g.add(nose);
+  [[-1], [1]].forEach(([s]) => { const ear = P.blk(0.16, 0.30, 0.10, dark, 0.48, 1.16, s * 0.18, g, 0.05); ear.rotation.z = s * 0.22; const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), new THREE.MeshStandardMaterial({ color: '#FFFFFF' })); eye.position.set(0.80, 0.98, s * 0.15); g.add(eye); const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), new THREE.MeshStandardMaterial({ color: '#111111' })); pupil.position.set(0.845, 0.98, s * 0.15); g.add(pupil); });
+  [[-0.32, -0.15], [-0.32, 0.15], [0.34, -0.15], [0.34, 0.15]].forEach(([x, z]) => P.blk(0.20, 0.40, 0.20, dark, x, 0.20, z, g, 0.06));
+  const tail = P.blk(0.12, 0.55, 0.12, dark, -0.52, 0.90, 0, g, 0.05); tail.rotation.z = -0.55;
+  P.blk(0.20, 0.08, 0.46, '#B22A20', 0.30, 0.92, 0, g, 0.04);                   // collar
+  return g;
 }
 
-function mkKitchen(E) {
-  const K = TW.room(E, { kind: 'kitchen', wall: '#CFE3B8', floor: '#C8925A', w: 9, depth: 7, h: 3.6 });
+// ---------------------------------------------------------------------------------------------------------
+// Shared-room set: twin beds, centre carpet line, wall labels, midnight clock, rule plaque
+// ---------------------------------------------------------------------------------------------------------
+function addBed(sc, x, z, { blanket, frame = '#8A5A3A', pillow = '#F4EFE2', trim = '#F2C230' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); sc.add(g);
+  P.blk(1.95, 0.42, 2.65, frame, 0, 0.21, 0, g, 0.06);
+  P.blk(1.86, 0.22, 2.52, '#F1ECE2', 0, 0.52, 0, g, 0.10);
+  P.blk(1.96, 0.16, 1.72, blanket, 0, 0.70, 0.38, g, 0.10);
+  P.blk(1.98, 0.055, 0.14, trim, 0, 0.785, -0.46, g, 0.03);
+  P.blk(1.04, 0.18, 0.58, pillow, 0, 0.72, -0.88, g, 0.10);
+  P.blk(2.08, 1.15, 0.16, frame, 0, 0.58, -1.32, g, 0.08);
+  [-0.96, 0.96].forEach((px) => { P.blk(0.15, 1.48, 0.15, frame, px, 0.74, -1.30, g, 0.04); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshStandardMaterial({ color: trim, roughness: 0.45 })); cap.position.set(px, 1.55, -1.30); g.add(cap); });
+  return g;
+}
+let roomN = 0;
+function mkRoom(E, o = {}) {
+  const n = ++roomN;
+  const K = TW.room(E, { kind: 'bedroom', time: 'night', wall: o.wall || '#584A86', floor: o.floor || '#7A4E33', w: 9.6, depth: 7, h: 3.8 });
+  K.bed.visible = false; K.desk.visible = false;
   const sc = K.scene;
-  // fridge with the notes + magnet (right side, angled toward the room)
-  const fridge = P.makeFridge(); fridge.position.set(2.9, 0, -3.15); fridge.rotation.y = -0.28; sc.add(fridge);
-  const n1 = P.makeNote('sampleWhiteA', { header: 'NOTE FROM HOME', lines: ['Please excuse Tess', 'for being late.'], sign: 'mum' }, { w: 0.27, h: 0.19 });
-  n1.position.set(-0.15, 1.25, 0.365); n1.rotation.z = 0.06; fridge.add(n1);
-  const n2 = P.makeNote('sampleWhiteB', { header: 'NOTE FROM HOME', lines: ['Please excuse Tess', 'for a bad cold.'], sign: 'mum' }, { w: 0.27, h: 0.19 });
-  n2.position.set(0.14, 1.23, 0.365); n2.rotation.z = -0.05; fridge.add(n2);
-  const yellow = P.makeNote('sampleYellowC', { header: 'NOTE FROM HOME', lines: ['Please excuse ______', 'for Rule 13.'], sign: 'mum', yellow: true, scribble: true }, { w: 0.30, h: 0.21 });
-  yellow.position.set(0.02, 0.99, 0.365); yellow.rotation.z = -0.035; fridge.add(yellow);
-  const magnet = P.makeMagnet('#E23B2E', 1.2); magnet.position.set(0.02, 1.49, 0.375); fridge.add(magnet);
-  fridge.updateMatrixWorld(true);
-  const yellowW = V3(0.02, 0.99, 0.365).applyMatrix4(fridge.matrixWorld);
-  // S02 foreground: the pantry doorway jamb the push-in slides past (left edge of the opening, camera starts right of it).
-  P.blk(0.14, 2.6, 0.18, '#F2E6CE', 1.80, 1.3, 1.75, sc, 0.03);
-  P.blk(0.95, 0.16, 0.2, '#F2E6CE', 2.24, 2.62, 1.75, sc, 0.03);
-  P.blk(0.18, 2.6, 0.18, '#F2E6CE', 2.68, 1.3, 1.75, sc, 0.03);
-  // pendant lamp over the table (S04 looks up at it)
-  P.blk(0.03, 0.6, 0.03, '#2A2A2E', -0.5, 3.3, -2.7, sc, 0.01);
-  const bulb = P.glow('#FFE9B8', 2.0); P.blk(0.34, 0.2, 0.34, bulb, -0.5, 2.95, -2.7, sc, 0.08);
-  const pl = new THREE.PointLight('#FFD9A0', 6, 7, 1.8); pl.position.set(-0.5, 2.8, -2.7); sc.add(pl);
-  return { sc, yellowW };
+  const lineMat = P.glow(o.lineCol || '#FFD23F', 1.55);
+  P.blk(0.11, 0.022, 9.6, lineMat, 0, 0.021, -2.4, sc, 0.006);
+  addBed(sc, -2.55, -4.55, { blanket: o.blanketL || '#D99A2B', trim: o.trimL || '#F2C230' });
+  addBed(sc, 2.55, -4.55, { blanket: o.blanketR || '#7D55B8', trim: o.trimR || '#B48CF0' });
+  const clock = P.makeWallClock(); clock.position.set(0, 2.0, -6.84); clock.scale.setScalar(1.28); sc.add(clock);
+  const plaque = P.textPanel('s06plaque' + n, [o.plaque || 'SWAP AT MIDNIGHT'], { w: 4.3, h: 0.54, bg: '#14182E', fg: '#FFD43B', font: '900 84px Inter', border: '#FFD43B', emissive: 0.45 });
+  plaque.position.set(0, 3.22, -6.86); sc.add(plaque);
+  if (o.labL) { const l = P.textPanel('s06labL' + n, [o.labL], { w: 1.7, h: 0.56, bg: o.labLbg || '#F2C230', fg: '#1A1626', font: '900 118px Inter', emissive: 0.28 }); l.position.set(-2.55, 2.55, -6.86); sc.add(l); }
+  if (o.labR) { const r = P.textPanel('s06labR' + n, [o.labR], { w: 1.7, h: 0.56, bg: o.labRbg || '#B48CF0', fg: '#1A1626', font: '900 118px Inter', emissive: 0.28 }); r.position.set(2.55, 2.55, -6.86); sc.add(r); }
+  return { ...K, sc, clock, lineMat };
 }
+
+const BX_L = -2.55, BX_R = 2.55, BZ = -5.12;
 
 export function buildShots(E) {
   const S = [], CUES = [], add = (o) => (S.push(o), o);
-  const cue = (t, type, o = {}) => CUES.push({ t: +Math.max(0, t).toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.02);
   const cam = camera(36), kit = makeCameraKit(E, cam);
 
-  const LOOKS = {
-    day: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
-    room: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.24, grain: 0.010 },
-    night: { bloom: 0.12, bloomThreshold: 0.92, exposure: 1.05, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
-    macro: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.05, aperture: 0.0012, maxblur: 0.007, vignette: 0.2, grain: 0.008 },
-  };
-
-  // ---- sets + cast ----
-  const G = mkGate(E, false), N = mkGate(E, true), K = mkKitchen(E);
-  const dT = person('tess'); G.sc.add(dT.group);
-  const kT = person('tess'), kM = person('mum'), kW = person('wren'); [kT, kM, kW].forEach((p) => K.sc.add(p.group));
-  const gT = person('tess'), gM = person('mum'), gW = person('wren'); [gT, gM, gW].forEach((p) => N.sc.add(p.group));
-  // location-aware idle: Mum rocks the carried child; Wren rides the rock; Tess at the cold night gate shivers/glances
-  kM.idleMode = 'rock'; kW.idleMode = 'rock';
-  gM.idleMode = 'rock'; gW.idleMode = 'rock'; gT.idleMode = 'cold';
-
-  const put = (p, x, z, deg) => { p.at(x, 0, z).turn(deg); p.group.userData.deg = deg; return p; };
-  // Wren on Mum's hip: SEATED ON MUM'S ARM. The rig's carrying arm is armR (the +x side, where POSE.hold puts the hand
-  // at about (+0.40, 0.83, +0.36) in Mum's frame for the 1.74 m adult). Wren is 0.84 m; with legs 'sit' her lowest
-  // point is her torso bottom, 0.27 above her origin, so origin y = 0.56 seats her bottom on that hand while the
-  // upper arm runs up her back. Every hip shot therefore sets Mum's armR: POSE.hold (under Wren) and keeps armL
-  // free (holds the notes, posts the letter). Never put POSE.forward on armR with Wren on the +x side: that arm
-  // pokes straight through her (the "stuck to Mum's hand" bug).
-  const hip = (w, m, side = 1, extraDeg = 0, fwd = 0.36, y = 0.56, lat = 0.38) => {
-    const d = m.group.userData.deg || 0, th = d * D2R, rx = Math.cos(th), rz = -Math.sin(th), fx = Math.sin(th), fz = Math.cos(th);
-    w.at(m.group.position.x + rx * side * lat + fx * fwd, y, m.group.position.z + rz * side * lat + fz * fwd).turn(d + extraDeg);
-    w.group.userData.deg = d + extraDeg; w.set({ legs: 'sit' }); return w;
+  const LOOK = {
+    room: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.009 },
+    example: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.04, aperture: 0.0010, maxblur: 0.008, vignette: 0.24, grain: 0.009 },
+    macro: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.06, aperture: 0.0012, maxblur: 0.007, vignette: 0.2, grain: 0.008 },
+    dark: { bloom: 0.10, bloomThreshold: 0.92, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.34, grain: 0.011 },
   };
   const face = (p) => V3(p.group.position.x, p.group.position.y + p.height * 0.83, p.group.position.z);
-  const lookXZ = (p, x, z) => p.lookAt(x, z);
+  const rest = (p, x, y = 0.02, z = BZ, mood = 'sleepy', head = [0, 10, 0]) => {
+    p.at(x, y, z).turn(0); p.set({ mood, blink: bio(0, 0), talk: 0, legs: 'sit', armL: POSE.down, armR: POSE.down, head, look: [0, 0], tears: 0 }); return p;
+  };
+  const sitUp = (p, x, y = 0.04, z = BZ) => { p.at(x, y, z).turn(0); return p; };
 
-  // held props
-  const stack = new THREE.Group();
-  for (let i = 0; i < 4; i++) { const s = P.blk(0.26, 0.012, 0.19, '#FBF7EA', 0, i * 0.014, 0, stack, 0.004); s.rotation.y = 0.12 * i; }
-  const folded = new THREE.Group();
-  P.blk(0.26, 0.012, 0.17, '#FBF7EA', 0, 0, 0, folded, 0.004); P.blk(0.26, 0.01, 0.17, '#F7F1DF', 0, 0.013, 0, folded, 0.004);
+  // ---- sets + cast ----
+  const N = mkRoom(E, { wall: '#584A86', floor: '#7A4E33', blanketL: '#D99A2B', trimL: '#F2C230', blanketR: '#7D55B8', trimR: '#B48CF0', labL: 'TESS', labR: 'WREN', plaque: 'SWAP AT MIDNIGHT' });
+  const J = mkRoom(E, { wall: '#2F6068', floor: '#855638', blanketL: '#3D7FCC', trimL: '#8FC2FF', blanketR: '#C8483F', trimR: '#FFB199', labL: 'JONAH', labR: 'MAYA', labLbg: '#7FC8FF', labRbg: '#FF9B8A', plaque: 'SWAP AT MIDNIGHT' });
+  const D = mkRoom(E, { wall: '#6E4A5C', floor: '#7B5038', blanketL: '#8A7C6A', trimL: '#D8C6A8', blanketR: '#75604F', trimR: '#C7B299', plaque: 'NO CROSSING AFTER 12' });
+  const Y = mkRoom(E, { wall: '#3A5A4C', floor: '#855638', blanketL: '#4C9A5B', trimL: '#A8E6B0', blanketR: '#2F5D8A', trimR: '#8FC2FF', labL: 'PRIYA', labR: 'DEV', labLbg: '#9BE3A8', labRbg: '#8FC2FF', plaque: 'SWAP AT MIDNIGHT' });
+
+  const tess = person('tess'), wren = person('wren'); [tess, wren].forEach((p) => N.sc.add(p.group));
+  const jonah = person('jonah'), maya = person('maya'); [jonah, maya].forEach((p) => J.sc.add(p.group));
+  const priya = person('priya'), dev = person('dev'); [priya, dev].forEach((p) => Y.sc.add(p.group));
+
+  // main-room props
+  const locket = makeLocket(); locket.scale.setScalar(2.0); N.sc.add(locket);
+  const string = makeString(); N.sc.add(string); string.visible = false;
+  N.locket = locket; N.string = string;
+  const handLocketA = makeLocket(), handLocketB = makeLocket(); // held in hand (normalised by Blocky.hold)
+  // extra set dressing: Priya's scarf knotted on the post (piece hanging on the left post) + her two halves
+  const postScarf = makeScarfPiece(); postScarf.scale.set(1.15, 1.35, 1); postScarf.position.set(-3.48, 1.18, -5.70); postScarf.rotation.z = 0.15; Y.sc.add(postScarf);
+  const priyaScarf = makeScarfPiece(); const socks = makeSocks();
+  // Jonah's controller (pillow) + Maya's controller (hand)
+  const pillowPad = makeController(); pillowPad.scale.setScalar(1.35); J.sc.add(pillowPad); pillowPad.position.set(-1.86, 0.915, -5.34); pillowPad.rotation.y = -0.35;
+  const mayaPad = makeController();
+  // score board in Jonah/Maya's room (in-world text prop)
+  const score = P.textPanel('s06score', ['HIGH SCORE', 'MAYA 9,999'], { w: 2.5, h: 1.05, bg: '#10182E', fg: ['#7FC8FF', '#FFD43B'], font: '900 96px Inter', border: '#FFD43B', emissive: 0.5 });
+  score.position.set(2.55, 2.45, -6.80); J.sc.add(score);
+  // Smiths' dog
+  const dog = makeDog(); dog.scale.setScalar(1.15); D.sc.add(dog);
+  // make sure all unused people are hidden in sets where they do not appear
+  dev.visible = false;
 
   // =====================================================================================================
-  // S01 - L0: crane down + dolly in on Tess at the day school gate (WIDE, crane)
+  // S01 - L0 rule: crane down on the shared room, midnight clock, glowing centre line, both sides labelled
   // =====================================================================================================
   { const st = cut(0);
-    add({ id: 'S01', at: st, note: 'crane down + in: Tess at the day school gate, gate and school wall behind; wide opening', draw(lt, d, t, blit) {
+    add({ id: 'S01', at: st, note: 'crane down + in (wide, fov 46): shared room at midnight, clock 12:00, centre line glowing, TESS / WREN labels; Tess sits up holding the locket, Wren asleep', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      const gre = eio(clamp(lt / 0.6));
-      put(dT, 0, -1.5, 8);
-      dT.set({ mood: gre > 0.5 ? 'happy' : 'neutral', blink: bio(t, 0), talk: 0, armL: POSE.down, armR: [138 + 20 * Math.sin(lt * 7) * gre, 24], head: [0, 0, 0], look: [0, 0] });
-      const mv = CAM.crane(face(dT), { id: 'S01', dur: d, az: 18, az1: 6, d: 7.8, d1: 4.3, h: 5.4, h1: 1.9, fov: 46, wide: true, aim: [0, -0.25, 0] });
-      kit.shoot(G.sc, mv, lt / d, { ...LOOKS.day, keyWarm: 0.35, rimCool: 0.25 }, t, d);
+      N.clock.userData.set(0, 0); N.locket.visible = true; N.string.visible = false;
+      N.locket.position.set(-2.05, 0.96, -4.72); N.locket.rotation.set(0, 0, 0);
+      sitUp(tess, BX_L, 0.03); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
+      tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, head: [0, -4, 0], look: [0, 0] });
+      wren.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 12, 0] });
+      const mv = CAM.crane(V3(0, 1.45, -4.85), { id: 'S01', dur: d, az: 0, az1: 0, d: 7.0, d1: 5.4, h: 3.55, h1: 1.95, fov: 46, wide: true, aim: [0, -0.36, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.55, rimCool: 0.65 }, t, d);
       blit();
-    } });
-    cue(st + 0.05, 'whoosh', { gain: 0.5 }); }
+    } }); }
 
   // =====================================================================================================
-  // S02 - L1: doorway push-in: slide past the pantry jamb toward Tess by the fridge
+  // S02 - L1 trade: push on the glowing line, locket crosses from left to right as "belongs to the other one"
   // =====================================================================================================
   { const st = cut(1);
-    add({ id: 'S02', at: st, note: 'doorway push-in: starts behind the pantry door jamb (left of frame) and pushes through the opening toward Tess at the fridge', draw(lt, d, t, blit) {
+    add({ id: 'S02', at: st, note: 'high push on the centre line: the locket slides from Tess side to Wren side; glow line, labels and clock stay in frame', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      const w2 = lt > d * 0.5;
-      put(kT, 1.45, -2.6, 28); kT.set({ mood: w2 ? 'worried' : 'neutral', blink: bio(t, 0), talk: 0, armR: POSE.down, armL: POSE.down, head: [0, w2 ? 6 : 0, 0], look: [0.5, 0] });
-      kM.at(-0.45, 0, -2.0).turn(30); kM.set({ mood: 'happy', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
-      hip(kW, kM, 1, -20); kW.set({ mood: w2 ? 'grin' : 'happy', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer });
-      const mv = CAM.through(face(kT), { id: 'S02', dur: d, az: 6, d: 4.7, d1: 2.5, h: 1.42, h1: 1.24, fov: 38, aim: [0, -0.2, 0] });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.55, rimCool: 0.55 }, t, d);
+      N.clock.userData.set(0, 0); N.string.visible = false; N.locket.visible = true;
+      tess.set({ mood: 'worried', blink: bio(t, 0), talk: 0, armL: POSE.forward, armR: POSE.hold, legs: 'sit', head: [0, 8, 0] });
+      rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
+      const k = eio(clamp((lt - d * 0.28) / (d * 0.42)));
+      N.locket.position.set(lerp(-0.62, 0.62, k), 0.16 + 0.10 * Math.sin(Math.PI * k), -4.15);
+      N.locket.rotation.set(0, k * 0.8, 0);
+      const mv = CAM.push(V3(0, 0.55, -4.15), { id: 'S02', dur: d, az: 11, az1: -7, d: 3.25, d1: 2.25, h: 1.55, h1: 1.08, fov: 38, aim: [0, -0.12, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.45, rimCool: 0.7 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S03 - L2: orbit reveal around Wren on Mum's hip (warm key / cool rim)
+  // S03 - L2 Jonah: push in on Jonah asleep, his glowing controller under the pillow
   // =====================================================================================================
   { const st = cut(2);
-    add({ id: 'S03', at: st, note: 'orbit reveal: 36-degree arc around Wren on Mum hip (Wren in front of the arm, facing camera); warm key / cool rim', draw(lt, d, t, blit) {
+    add({ id: 'S03', at: st, note: 'push-in on Jonah asleep with the controller on his pillow (in-world prop; JONAH / MAYA labels, clock 7:05)', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16);
-      put(kT, 1.45, -2.6, 28); lookXZ(kT, kW.group.position.x, kW.group.position.z);
-      const l3 = lt > d * 0.45;
-      kT.set({ mood: 'happy', blink: bio(t, 0), talk: 0, armL: POSE.down, armR: POSE.down });
-      kM.set({ mood: 'happy', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
-      kW.set({ mood: l3 ? 'laugh' : 'happy', blink: bio(t, 2), talk: 0.3 * l3, armL: POSE.down, armR: l3 ? POSE.up : POSE.cheer, head: [0, 0, 0] });
-      const mv = CAM.orbit(face(kW), { id: 'S03', dur: d, az0: -24, az1: 12, d: 3.1, h: 1.16, fov: 37, aim: [0, -0.08, 0] });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.8, rimCool: 0.9 }, t, d);
+      J.clock.userData.set(7, 5); J.sc.visible = true;
+      rest(jonah, BX_L, -0.10, BZ, 'sleepy', [0, 12, 0]); rest(maya, BX_R, -0.10, BZ, 'sleepy', [0, 12, 0]);
+      jonah.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.hold, head: [0, 12, 0] });
+      const pulse = 0.9 + 0.25 * Math.sin(lt * 9);
+      pillowPad.scale.setScalar(1.35 + 0.06 * pulse); pillowPad.rotation.y = -0.35 + 0.06 * Math.sin(lt * 3);
+      const mv = CAM.push(V3(-2.8, 0.95, -5.2), { id: 'S03', dur: d, az: -18, az1: -6, d: 3.35, d1: 2.3, h: 1.5, h1: 1.15, fov: 38, aim: [0, -0.16, 0] });
+      kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.5, rimCool: 0.75 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S04 - L3: high angle on Wren looking up at the pendant light
+  // S04 - L3 Maya: orbit on Maya sitting up with the controller, HIGH SCORE board behind her
   // =====================================================================================================
   { const st = cut(3);
-    add({ id: 'S04', at: st, note: 'high angle: camera above Wren on Mum hip; she tilts her head up at the lamp and laughs, Mum and Tess look up too; slow push from above', draw(lt, d, t, blit) {
+    add({ id: 'S04', at: st, note: 'orbit reveal on Maya (smug, controller up) with the in-world HIGH SCORE / MAYA 9,999 board; Jonah asleep left', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16);
-      put(kT, 1.45, -2.6, 28); lookXZ(kT, kW.group.position.x, kW.group.position.z);
-      const up = eio(clamp(lt / 0.8));
-      const m4 = up < 0.3 ? 'neutral' : up < 0.7 ? 'happy' : 'laugh';
-      kT.set({ mood: 'happy', blink: bio(t, 0), armL: POSE.down, armR: POSE.down, head: [0, 22 * up, 0], look: [0, up] });
-      kM.set({ mood: 'happy', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, head: [0, 20 * up, 0], look: [0, up * 0.8] });
-      kW.set({ mood: m4, blink: bio(t, 2), talk: 0.3 * (m4 === 'laugh' ? 1 : 0), armL: POSE.down, armR: POSE.up, head: [0, 30 * up, 0], look: [0, up] });
-      const mv = CAM.push(face(kW), { id: 'S04', dur: d, az: 14, az1: 4, d: 2.75, d1: 2.35, h: 3.15, h1: 2.95, fov: 37, aim: [0, -0.06, 0] });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.45, rimCool: 0.75 }, t, d);
+      J.clock.userData.set(7, 6);
+      rest(jonah, BX_L, -0.10, BZ, 'sleepy', [0, 12, 0]);
+      sitUp(maya, BX_R, 0.04); const up = eio(clamp(lt / 0.45));
+      maya.hold('L', mayaPad);
+      const k = eio(clamp(lt / d));
+      if (lt > d * 0.15) maya.set({ mood: lt > d * 0.6 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [92 + 18 * up, 10], armR: [120 + 30 * k, 22], head: [-4, 6, -7], look: [-0.4, 0.2] });
+      else maya.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 10, 0] });
+      const mv = CAM.orbit(face(maya), { id: 'S04', dur: d, az0: -20, az1: 8, d: 3.35, h: 1.50, fov: 39, aim: [0, -0.18, 0] });
+      kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.7, rimCool: 0.6 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S05 - L4: lateral tracking shot - Mum walks across the kitchen carrying the stack of blank notes, Wren on her hip (front side)
+  // S05 - L4 Smiths' dog: low push on the dog stopping dead at the glowing line, clock 12:00
   // =====================================================================================================
   { const st = cut(4);
-    add({ id: 'S05', at: st, note: 'lateral tracking: Mum walks left-to-right with the blank notes, Wren riding in front of her hip; camera tracks alongside with a slight arc', draw(lt, d, t, blit) {
+    add({ id: 'S05', at: st, note: 'low push-in on the blocky Smiths dog trembling at the glowing carpet line; NO CROSSING AFTER 12 plaque and clock 12:00', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      const k = eio(clamp(lt / d)), x = lerp(-2.2, -0.1, k);
-      put(kM, x, -1.9, 90); hip(kW, kM, 1, 0);
-      kM.hold('L', stack); kM.set({ mood: lt > d * 0.55 ? 'grin' : 'happy', blink: bio(t, 1), legs: 'walk', phase: lt * 10, armR: POSE.hold, armL: POSE.hold });
-      kW.set({ mood: lt > d * 0.4 ? 'laugh' : 'happy', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
-      put(kT, 1.45, -2.6, 28); lookXZ(kT, x, -1.9); kT.set({ mood: 'grin', blink: bio(t, 0), talk: 0, armL: POSE.down, armR: POSE.down });
-      const a0 = V3(-2.2, 1.44, -1.9), a1 = V3(-0.1, 1.44, -1.9);
-      const mv = CAM.track(a0, a1, { id: 'S05', dur: d, az: 66, arc: 14, d: 3.9, hRel: -0.06, fov: 38, aim: [0, -0.12, 0] });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.room, keyWarm: 0.5, rimCool: 0.6 }, t, d);
+      D.clock.userData.set(0, 0);
+      const tr = Math.sin(lt * 38) * 0.012 * (1 - 0.4 * clamp(lt / d));
+      dog.position.set(-0.42 + tr, 0, -3.95); dog.rotation.y = 0.06 * Math.sin(lt * 9);
+      const mv = CAM.push(V3(-0.16, 0.62, -3.95), { id: 'S05', dur: d, az: -34, az1: -20, d: 3.7, d1: 2.65, h: 1.10, h1: 0.66, fov: 39, aim: [0, -0.08, 0] });
+      kit.shoot(D.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.42, rimCool: 0.95 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S06 - L5: macro-to-room pullback: start on the yellow note by the magnet, hold, then pull back to the kitchen
+  // S06 - L5 Priya tying the scarf: push toward Priya at the bedpost, scarf knotted on the post
   // =====================================================================================================
   { const st = cut(5);
-    add({ id: 'S06', at: st, note: 'macro-to-town pullback: opens tight on the old yellow note under the magnet, holds, then pulls back to reveal Mum, Wren and Tess at the fridge', draw(lt, d, t, blit) {
+    add({ id: 'S06', at: st, note: 'push on Priya (Year Nine, green jumper) tying her scarf to the bedpost; postScarf prop, PRIYA / DEV labels, clock 11:59', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      put(kM, -0.45, -2.55, 14); hip(kW, kM, 1, -16); kM.hold('L', null); kM.hold('R', null);
-      put(kT, 1.45, -2.6, 28); lookXZ(kT, 2.6, -3.0);
-      const m6 = lt > d * 0.62;
-      kT.set({ mood: m6 ? 'worried' : 'neutral', blink: bio(t, 0), armL: POSE.down, armR: POSE.down, head: [0, 4, 0], look: [0.5, 0] });
-      kM.set({ mood: 'neutral', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold });
-      kW.set({ mood: m6 ? 'worried' : 'neutral', blink: bio(t, 2), armL: POSE.down, armR: POSE.hold });
-      const poseA = CAM.pose(K.yellowW, { az: -16, d: 1.15, h: 1.04, aim: [0, 0.03, 0] });
-      const poseB = CAM.pose(V3(0.55, 1.3, -2.6), { az: -8, d: 5.6, h: 1.55, aim: [0, -0.1, 0] });
-      const mv = CAM.pullback(poseA, poseB, { id: 'S06', dur: d, hold: 0.36, fov: 44, wide: true });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.macro, keyWarm: 0.3, rimCool: 0.25 }, t, d);
+      Y.clock.userData.set(11, 59);
+      rest(dev, BX_R, -0.10, BZ, 'sleepy', [0, 12, 0]);
+      sitUp(priya, BX_L, 0.03); priya.turn(-22);
+      const tie = eio(clamp(lt / (d * 0.7)));
+      priya.set({ mood: lt > d * 0.6 ? 'worried' : 'determined', blink: bio(t, 2), talk: talk(t), armL: [88 + 28 * tie, 28], armR: [72 + 24 * tie, 8], legs: 'sit', head: [-6, 8, 0], look: [-0.6, 0.2] });
+      postScarf.position.set(-3.48, 1.18 + 0.02 * Math.sin(lt * 11), -5.70);
+      const mv = CAM.push(V3(-2.8, 1.12, -5.15), { id: 'S06', dur: d, az: 22, az1: 10, d: 3.45, d1: 2.5, h: 1.62, h1: 1.30, fov: 38, aim: [0, -0.13, 0] });
+      kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.6, rimCool: 0.7 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S07 - L6: true prop macro on the yellow Rule 13 note (fov 30; slow push + slight arc, text stays whole)
+  // S07 - L6/L7 Priya wakes holding half a scarf and her brother's socks: high orbit, shock face
   // =====================================================================================================
   { const st = cut(6);
-    add({ id: 'S07', at: st, note: 'true prop macro: the old yellow note (Please excuse ____ for Rule 13) fills the frame, all text inside; slow push with a small arc', draw(lt, d, t, blit) {
+    add({ id: 'S07', at: st, note: 'high-angle orbit on Priya sitting up with half the scarf (L) and her brother\'s socks (R), shock; clock 12:01', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
-      const mv = CAM.push(K.yellowW, { id: 'S07', dur: d, az: -24, az1: -10, d: 1.40, d1: 1.18, h: 1.03, h1: 1.05, fov: 30, macro: true, aim: [0, 0, 0] });
-      kit.shoot(K.sc, mv, lt / d, { ...LOOKS.macro, keyWarm: 0.35, rimCool: 0.2 }, t, d);
+      Y.clock.userData.set(0, 1);
+      rest(dev, BX_R, -0.10, BZ, 'sleepy', [0, 12, 0]);
+      sitUp(priya, BX_L, 0.04); priya.turn(0);
+      priya.hold('L', priyaScarf); priya.hold('R', socks);
+      priya.set({ mood: 'shock', blink: bio(t, 2), talk: talk(t), armL: [128 + 8 * Math.sin(lt * 7), 26], armR: [118, 20], legs: 'sit', head: [0, 8, 0], look: [0, 0.1] });
+      const mv = CAM.orbit(V3(-2.55, 1.18, -5.12), { id: 'S07', dur: d, az0: -24, az1: 8, d: 3.15, h: 2.65, fov: 37, aim: [0, -0.12, 0] });
+      kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.55, rimCool: 0.75 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S08 - L7: orbit reveal at the night school gate: Mum (Wren on hip) and Tess under the lamp
+  // S08 - L7 "But me?" : snap push on Tess in bed, worried, looking straight down the lens
   // =====================================================================================================
   { const st = cut(7);
-    add({ id: 'S08', at: st, note: 'orbit reveal: 30-degree sweep around the family at the night school gate; lit office window and brass hatch behind, both Tess and Mum in frame', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.35, -3.95, -8); hip(gW, gM, 1, 8); gM.hold('L', null);
-      put(gT, -0.95, -3.0, 24);
-      gT.set({ mood: 'worried', blink: bio(t, 0), armL: POSE.down, armR: POSE.down, head: [0, 0, 0] });
-      gM.set({ mood: lt > d * 0.5 ? 'determined' : 'worried', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, legs: 'stand' });
-      gW.set({ mood: lt > d * 0.6 ? 'sleepy' : 'neutral', blink: bio(t, 2), armL: POSE.down, armR: POSE.down });
-      const mv = CAM.orbit(V3(-0.25, 1.25, -3.45), { id: 'S08', dur: d, az0: -10, az1: 20, d: 5.6, h: 1.45, fov: 43, wide: true, aim: [0, -0.1, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.35, rimCool: 0.8 }, t, d);
+    add({ id: 'S08', at: st, note: 'eye-level snap push on Tess in bed, worried, direct look; "But me?" plays on a held face', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(11, 59); N.string.visible = false; N.locket.visible = true;
+      N.locket.position.set(-2.07, 0.98, -4.70);
+      sitUp(tess, BX_L, 0.05); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
+      const k = eio(clamp(lt / d));
+      tess.set({ mood: k > 0.35 ? 'scared' : 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, 0, 0], look: [0, 0.08] });
+      const mv = CAM.push(V3(-2.55, 1.18, -5.05), { id: 'S08', dur: d, az: 7, az1: 2, d: 2.75, d1: 2.15, h: 1.42, h1: 1.30, fov: 35, aim: [0, -0.10, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.9 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S09 - L8: low-angle push on Mum (Wren on hip) writing on her knee; Tess at the side
+  // S09 - L8 Tess + Wren: orbit reveal of the two sides, labels overhead, clock 11:58
   // =====================================================================================================
   { const st = cut(8);
-    add({ id: 'S09', at: st, note: 'low-angle push-in: Mum fills the frame from below with Wren on her hip; the lit school wall and brass hatch loom behind', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.35, -3.95, 4); hip(gW, gM, 1, -4); gM.hold('L', null);
-      put(gT, -0.95, -3.05, 26); lookXZ(gT, 0.35, -3.95);
-      gT.set({ mood: 'worried', blink: bio(t, 0), armL: POSE.down, armR: POSE.down });
-      gM.set({ mood: lt > d * 0.5 ? 'determined' : 'worried', blink: bio(t, 1), armL: POSE.down, armR: POSE.hold, head: [-8, 0, 0], lean: 0 });
-      gW.set({ mood: 'neutral', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 4, 0] });
-      const mv = CAM.push(face(gM), { id: 'S09', dur: d, az: 4, az1: 10, d: 4.4, d1: 2.9, angle: 'low', h1: 0.92, fov: 37, aim: [0, -0.22, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 1.0, rimCool: 1.1 }, t, d);
+    add({ id: 'S09', at: st, note: 'orbit reveal on the shared room: Tess awake holding the locket on TESS side, Wren asleep on WREN side; labels + clock 11:58', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(11, 58); N.string.visible = false; N.locket.visible = true;
+      N.locket.position.set(-2.02, 0.99, -4.70); N.locket.rotation.set(0, 0, 0.1);
+      sitUp(tess, BX_L, 0.04); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
+      tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, -12, 0], look: [-0.6, 0] });
+      const mv = CAM.orbit(V3(0, 1.35, -4.85), { id: 'S09', dur: d, az0: -15, az1: 13, d: 5.25, h: 1.78, fov: 45, wide: true, aim: [0, -0.32, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.55, rimCool: 0.7 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S10 - L9: push in past the foreground gate pillar as Mum posts the note through the brass slot
+  // S10 - L9 locket crosses: tracking shot alongside the locket as it floats from Tess side to Wren side
   // =====================================================================================================
   { const st = cut(9);
-    add({ id: 'S10', at: st, note: 'through-object push-in: starts with the foreground brick pillar on the right third (never covering Mum) and slides past it toward Mum posting the folded note into the brass hatch', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, -4);
-      put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
-      const post = eio(clamp((lt - 0.2) / 1.0));
-      gT.set({ mood: 'worried', blink: bio(t, 0), armL: POSE.down, armR: POSE.down });
-      gM.hold('L', folded);
-      gM.set({ mood: post > 0.5 ? 'determined' : 'worried', blink: bio(t, 1), armL: [70 + 25 * post, 10 + 25 * post], armR: POSE.hold, head: [8, 0, 0], lean: 3 });
-      gW.set({ mood: 'neutral', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
-      const mv = CAM.through(face(gM), { id: 'S10', dur: d, az: 32, az1: 28, d: 4.6, d1: 2.05, h: 1.38, h1: 1.2, fov: 37, aim: [0, -0.14, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.55, rimCool: 0.9 }, t, d);
+    add({ id: 'S10', at: st, note: 'lateral track following the locket across the room from Tess side to Wren side at midnight; clock 12:00, both beds in frame', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 0); N.string.visible = false; N.locket.visible = true;
+      rest(tess, BX_L, 0.03, BZ, 'sleepy', [0, 10, 0]); rest(wren, BX_R, -0.06, BZ, 'sleepy', [0, 12, 0]);
+      const k = eio(clamp(lt / d));
+      N.locket.position.set(lerp(-2.42, 2.42, k), 0.98 + 0.46 * Math.sin(Math.PI * k), -4.86);
+      N.locket.rotation.set(0, k * 1.6, 0.22 * Math.sin(k * Math.PI * 2));
+      const mv = CAM.track(V3(-2.15, 1.05, -5.0), V3(2.15, 1.05, -5.0), { id: 'S10', dur: d, az: 0, arc: 0, d: 2.75, hRel: 0.30, fov: 40, aim: [0, -0.06, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.7, rimCool: 0.7 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S11 - L10: "Ping." - high-angle snap reaction on Wren, eyes lead the head toward the hatch (eye-lead)
+  // S11 - L10 Tess ties the string: push on Tess, determined, string from her wrist to the locket
   // =====================================================================================================
   { const st = cut(10);
-    add({ id: 'S11', at: st, note: 'high-angle reaction snap: Wren freezes on the Ping; her eyes go first and her head follows (eye-lead); camera pushes down on her from above', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 4); gM.hold('L', folded);
-      put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
-      gT.set({ mood: 'worried', blink: bio(t, 0), armL: POSE.down, armR: POSE.down });
-      gM.set({ mood: 'worried', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold });
-      const tTurn = 0.14, e = eyeLead(lt, tTurn, -52, { lead: 0.22 }), still = clamp((lt - tTurn) / 0.18);
-      gW.set({ mood: still > 0.45 ? 'shock' : 'neutral', blink: bio(t, 2), talk: talk(t, 1 - still), armL: POSE.down, armR: POSE.up, head: e.head, look: e.look });
-      const mv = CAM.push(face(gW), { id: 'S11', dur: d, az: -24, az1: -12, d: 3.05, d1: 2.75, h: 3.25, h1: 3.05, fov: 36, aim: [0, -0.06, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.6, rimCool: 1.2 }, t, d);
-      blit();
-    } }); cue(st, 'ding', { gain: 0.35 }); }
-
-  // =====================================================================================================
-  // S12 - L11: eye-level push on Wren - she looks at the light and laughs; Mum and Tess soften
-  // =====================================================================================================
-  { const st = cut(11), wLook = Wd('looked', 11), wLaugh = Wd('laughed', 11);
-    add({ id: 'S12', at: st, note: 'eye-level push-in on Wren (from her side of Mum): still after the cough, then she looks up at the light and laughs; Mum and Tess react', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0); gM.hold('L', folded);
-      put(gT, -0.95, -3.1, 22); lookXZ(gT, 0.1, -3.9);
-      const up = eio(clamp((t - (wLook - 0.28)) / 0.55));
-      const lk = eio(clamp((t - (wLaugh - 0.2)) / 0.4));
-      gT.set({ mood: lk > 0.3 ? 'grin' : 'worried', blink: bio(t, 0), armL: POSE.down, armR: POSE.down, head: [0, 16 * up, 0], look: [0.5 * up, up] });
-      gM.set({ mood: lk > 0.3 ? 'happy' : 'worried', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold, head: [0, 14 * up, 0] });
-      gW.set({ mood: lk > 0.55 ? 'laugh' : up > 0.4 ? 'happy' : 'neutral', blink: bio(t, 2), talk: 0.35 * lk, armL: POSE.down, armR: POSE.cheer, head: [0, 26 * up, 0], look: [0, up] });
-      const mv = CAM.push(face(gW), { id: 'S12', dur: d, az: 12, az1: 6, d: 3.3, d1: 2.55, h: 1.16, h1: 1.10, fov: 35, aim: [0, -0.08, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.55, rimCool: 0.9 }, t, d);
+    add({ id: 'S11', at: st, note: 'push on Tess tying the red string from her wrist to the locket; determined face, Wren asleep behind; clock 11:59', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(11, 59); N.locket.visible = true; N.string.visible = true;
+      rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
+      sitUp(tess, BX_L, 0.05);
+      const k = eio(clamp(lt / (d * 0.65)));
+      N.locket.position.set(-2.06 + 0.05 * k, 0.99 + 0.06 * k, -4.68);
+      N.locket.rotation.set(0.15, 0.15, 0.25 + 0.15 * Math.sin(lt * 4));
+      const wrist = V3(-2.30, 1.02 + 0.02 * k, -4.82), lock = V3(-2.08, 1.02 + 0.06 * k, -4.72);
+      N.string.userData.setEnds(wrist, lock);
+      tess.set({ mood: k > 0.5 ? 'determined' : 'worried', blink: bio(t, 0), talk: talk(t), armL: [58 + 10 * k, 10], armR: [84 + 10 * k, -6], legs: 'sit', head: [0, 6, 0], look: [0.25, -0.3] });
+      const mv = CAM.push(V3(-2.42, 1.16, -5.05), { id: 'S11', dur: d, az: -16, az1: -4, d: 3.1, d1: 2.28, h: 1.56, h1: 1.32, fov: 38, aim: [0, -0.18, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.75, rimCool: 0.85 }, t, d);
       blit();
     } }); }
 
   // =====================================================================================================
-  // S13 - L12: crane up + back wide ending on the night school gate
+  // S12 - L11 midnight swap: track Tess dragged across the line by the taut string; Wren sits up holding it
+  // =====================================================================================================
+  { const st = cut(11);
+    add({ id: 'S12', at: st, note: 'lateral track: at midnight the swap drags Tess across the glowing line on the string; Wren sits up in bed holding the other end; clock 12:00', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 0); N.locket.visible = true; N.string.visible = true;
+      const k = eio(clamp(lt / (d * 0.86)));
+      const tx = lerp(-0.95, 1.05, k), tz = -3.78;
+      tess.at(tx, 0.04, tz).turn(-4);
+      tess.set({ mood: 'shock', blink: bio(t, 0), talk: talk(t), armL: [52, 18], armR: [118 + 6 * Math.sin(lt * 15), 4], legs: 'sit', lean: 14, head: [0, -2, 0], look: [-0.2, 0.1] });
+      // Wren sits up on her side, arm stretched across the room, holding the string
+      sitUp(wren, BX_R, 0.06); wren.set({ mood: 'smug', blink: bio(t, 1), talk: 0, armL: [96, 12], armR: [50, 16], legs: 'sit', head: [0, -16, 0], look: [-0.7, 0] });
+      N.locket.position.set(tx + 0.26, 1.01, tz - 0.06); N.locket.rotation.set(0.1, 0.2, 0.2);
+      N.string.userData.setEnds(V3(tx + 0.10, 1.02, tz - 0.02), V3(2.12, 1.21, -4.82));
+      const mv = CAM.track(V3(-0.62, 0.98, -3.78), V3(0.88, 0.98, -3.78), { id: 'S12', dur: d, az: 24, arc: 14, d: 4.05, hRel: 0.10, fov: 40, aim: [0, -0.22, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.65, rimCool: 0.85 }, t, d);
+      blit();
+    } }); }
+
+  // =====================================================================================================
+  // S13 - L12 Wren was already holding the other end: push on Wren, smug, string in one hand, locket in the other
   // =====================================================================================================
   { const st = cut(12);
-    add({ id: 'S13', at: st, note: 'crane up + back: wide ending on the family at the night school gate, the lit office window and the hatch above them', draw(lt, d, t, blit) {
-      setIdleEnv({ cold: 1 });
-      put(gM, 0.45, -3.95, 4); hip(gW, gM, 1, 0); gM.hold('L', null);
-      put(gT, -0.95, -3.1, 22); lookXZ(gT, 1.05, -4.85);
-      gT.set({ mood: lt > d * 0.5 ? 'grin' : 'happy', blink: bio(t, 0), armL: POSE.down, armR: POSE.down, head: [0, 0, 0] });
-      gM.set({ mood: 'happy', blink: bio(t, 1), armL: POSE.forward, armR: POSE.hold });
-      gW.set({ mood: lt > d * 0.4 ? 'laugh' : 'grin', blink: bio(t, 2), armL: POSE.down, armR: POSE.cheer, head: [0, 0, 0] });
-      const mv = CAM.craneUp(V3(-0.25, 1.25, -3.5), { id: 'S13', dur: d, az: 6, az1: 2, d: 5.2, d1: 7.6, h: 1.3, h1: 4.0, fov: 46, wide: true, aim: [0, 0.55, 0] });
-      kit.shoot(N.sc, mv, lt / d, { ...LOOKS.night, keyWarm: 0.3, rimCool: 1.0 }, t, d);
+    add({ id: 'S13', at: st, note: 'push on Wren (smug, sitting up on her side): left hand holds the taut string leading off-frame to Tess, right hand holds the locket', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 0); N.locket.visible = false; N.string.visible = true;
+      sitUp(wren, BX_R, 0.06); wren.hold('R', handLocketA);
+      const k = eio(clamp(lt / d));
+      wren.set({ mood: k > 0.45 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [100, 14], armR: [82, -6], legs: 'sit', head: [0, -10, -4], look: [0.5, 0] });
+      N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
+      const mv = CAM.push(face(wren), { id: 'S13', dur: d, az: 20, az1: 10, d: 3.0, d1: 2.28, h: 1.44, h1: 1.32, fov: 37, aim: [0, -0.15, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.95 }, t, d);
+      blit();
+    } }); }
+
+  // =====================================================================================================
+  // S14 - L13 quote: tight orbit on Wren delivering "You left yourself on your side"; locket in her fist
+  // =====================================================================================================
+  { const st = cut(13);
+    add({ id: 'S14', at: st, note: 'tight orbit on Wren delivering the quote, smug, locket held up in her right fist; string still taut in her left hand', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 0); N.locket.visible = false; N.string.visible = true;
+      sitUp(wren, BX_R, 0.06); wren.hold('R', handLocketA);
+      const k = eio(clamp(lt / d));
+      wren.set({ mood: 'smug', blink: bio(t, 1), talk: talk(t, 1), armL: [100, 14], armR: [96 + 8 * k, -4], legs: 'sit', head: [0, -8 - 4 * k, -6], look: [0.45, 0.05] });
+      N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
+      const mv = CAM.orbit(face(wren), { id: 'S14', dur: d, az0: 18, az1: -6, d: 2.72, h: 1.40, fov: 36, aim: [0, -0.13, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.8, rimCool: 1.0 }, t, d);
+      blit();
+    } }); }
+
+  // =====================================================================================================
+  // S15 - L14 rule echo: crane up + back. Wren is now in Tess's bed (left) with the locket; Tess on the floor
+  //             on Wren's side, holding the string; labels, line and clock 12:01 spell out "for good".
+  // =====================================================================================================
+  { const st = cut(14);
+    add({ id: 'S15', at: st, note: 'crane up + back (wide, fov 46): Wren sits in TESS bed with the locket, Tess on the floor on the right side holding the string; clock 12:01; rule echo', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 1); N.locket.visible = true; N.string.visible = true;
+      // Wren in Tess's old bed (left), smug, locket on her lap; Tess on the floor by Wren's old bed (right)
+      sitUp(wren, BX_L, 0.05); wren.hold('R', null);
+      wren.set({ mood: 'grin', blink: bio(t, 1), talk: 0, armL: [74, 10], armR: [90, -12], legs: 'sit', head: [0, 8, -5], look: [0.4, 0] });
+      const k = eio(clamp(lt / d));
+      tess.at(1.28, 0.04, -3.72).turn(-14);
+      tess.set({ mood: 'cry', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.7) % 1, armL: [34, 20], armR: [78, 4], legs: 'sit', lean: 10, head: [0, 16, 0], look: [0.3, 0.2] });
+      N.locket.position.set(-2.0, 0.99, -4.68); N.locket.rotation.set(0.1, 0.3, 0.15);
+      N.string.userData.setEnds(V3(1.44, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
+      const mv = CAM.craneUp(V3(0.25, 1.35, -4.55), { id: 'S15', dur: d, az: 0, az1: 0, d: 5.15, d1: 6.45, h: 1.85, h1: 3.42, fov: 46, wide: true, aim: [0, -0.36, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.5, rimCool: 0.85 }, t, d);
+      blit();
+    } }); }
+
+  // =====================================================================================================
+  // S16 - L15 "For good.": slow push on Tess crying on the floor, string on her wrist leading out of frame
+  // =====================================================================================================
+  { const st = cut(15);
+    add({ id: 'S16', at: st, note: 'slow push on Tess on the floor, crying, string still on her wrist leading off-frame to Wren; held face, no logo card', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
+      N.clock.userData.set(0, 1); N.locket.visible = true; N.string.visible = true;
+      sitUp(wren, BX_L, 0.05); wren.set({ mood: 'smug', blink: bio(t, 1), talk: 0, armL: POSE.forward, armR: POSE.hold, legs: 'sit', head: [0, 8, 0] });
+      tess.at(1.28, 0.04, -3.72).turn(-10);
+      const k = eio(clamp(lt / d));
+      tess.set({ mood: k > 0.3 ? 'cry' : 'scared', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.8) % 1, armL: [34, 20], armR: [70, 4], legs: 'sit', lean: 8, head: [0, 6 + 6 * k, 0], look: [0.3, 0.25] });
+      N.locket.position.set(-2.0, 0.99, -4.68);
+      N.string.userData.setEnds(V3(1.46, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
+      const mv = CAM.push(V3(1.28, 1.18, -3.86), { id: 'S16', dur: d, az: 16, az1: 6, d: 2.85, d1: 2.08, h: 1.28, h1: 1.12, fov: 36, aim: [0, -0.10, 0] });
+      kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.85, rimCool: 0.9 }, t, d);
       blit();
     } }); }
 

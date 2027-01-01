@@ -12,6 +12,7 @@ import { T, lineWords } from './timing.js';
 export const CAP = { y: 1530, size: 104, maxW: 940, upper: false, subs: true };
 let subs = [];
 let caps = [];
+let scriptAccent = '#FFD43B';
 const SHORT = /^(a|an|the|to|of|in|on|at|by|and|but|or|so|is|it|he|she|we|i|his|her|my|no|up|for|was)$/i;
 
 function autoChunks(ws) {
@@ -24,12 +25,14 @@ function autoChunks(ws) {
 }
 
 export function buildCaptions(script) {
-  caps = []; CAP.upper = !!script.upper; CAP.subs = script.subs !== false;
+  caps = []; CAP.upper = !!script.upper; CAP.subs = script.subs !== false; scriptAccent = script.captions_accent || '#FFD43B';
   buildSubs(script);
   script.lines.forEach((ln, i) => {
     const ws = lineWords(i); if (!ws.length) return;
     const textWords = ln.text.split(/\s+/).filter(Boolean);
     const spoken = ws.length === textWords.length ? textWords : ws.map((w) => w.w);
+    const kw = (ln.kw || []).map((w) => String(w).toLowerCase());
+    const hasKw = (txt) => { const t = ' ' + txt.toLowerCase().replace(/[^\p{L}\p{M}\p{N}' ]+/gu, ' ') + ' '; return kw.some((k) => t.includes(' ' + k + ' ')); };
     if (ln.caps) {
       const nm = (w) => String(w).toLowerCase().replace(/[^\p{L}\p{M}\p{N}']+/gu, '');
       let from = 0;
@@ -37,9 +40,9 @@ export function buildCaptions(script) {
         const first = nm(c.split(/\s+/)[0]);
         let idx = j === 0 ? 0 : ws.findIndex((w, k) => k > from && nm(w.w) === first);
         if (idx < 0) idx = Math.min(ws.length - 1, from + 1);
-        from = idx; caps.push({ line: i, s: ws[idx].s - 0.03, text: c.replace(/\*/g, '') });
+        from = idx; caps.push({ line: i, s: ws[idx].s - 0.03, text: c.replace(/\*/g, ''), hi: hasKw(c.replace(/\*/g, '')) });
       });
-    } else autoChunks(spoken).forEach(([a, b]) => caps.push({ line: i, s: ws[a].s - 0.03, text: spoken.slice(a, b + 1).join(' ') }));
+    } else autoChunks(spoken).forEach(([a, b]) => { const txt = spoken.slice(a, b + 1).join(' '); caps.push({ line: i, s: ws[a].s - 0.03, text: txt, hi: hasKw(txt) }); });
   });
   caps.forEach((c, k) => { const next = caps[k + 1], lineEnd = T.lines[c.line].end; c.e = next ? (next.s - lineEnd > 0.6 && next.line !== c.line ? lineEnd + 0.25 : next.s) : T.dur; });
   return caps;
@@ -47,19 +50,21 @@ export function buildCaptions(script) {
 export const captionList = () => caps.map((c) => ({ ...c, words: [{ txt: c.text }] }));
 
 /** draw one caption text at x, y (also used by the style sheet) */
-export function captionText(text, x = 540, y = CAP.y, sc = 1) {
+export function captionText(text, x = 540, y = CAP.y, sc = 1, hi = false) {
   const size = CAP.size;
   ctx.save(); ctx.font = `900 ${size}px Inter`; ctx.letterSpacing = '0px';
   const fit = Math.min(1, CAP.maxW / ctx.measureText(text).width);
   ctx.translate(x, y); ctx.scale(sc * fit, sc * fit); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(text, 4, 10);
   ctx.lineWidth = 20; ctx.strokeStyle = '#000000'; ctx.strokeText(text, 0, 0);
-  ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, 0, 0);
+  ctx.fillStyle = hi ? (builtAccent || '#FFD43B') : '#FFFFFF'; ctx.fillText(text, 0, 0);
   ctx.restore();
 }
+let builtAccent = null;
 export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
-  const lt = t - c.s; captionText(CAP.upper ? c.text.toUpperCase() : c.text, 540, CAP.y, lt < 0.1 ? lerp(0.86, 1, eob(seg(lt, 0, 0.1))) : 1);
+  if (builtAccent == null) builtAccent = (typeof scriptAccent === 'string' ? scriptAccent : null) || '#FFD43B';
+  const lt = t - c.s; captionText(CAP.upper ? c.text.toUpperCase() : c.text, 540, CAP.y, lt < 0.1 ? lerp(0.86, 1, eob(seg(lt, 0, 0.1))) : 1, !!c.hi);
 }
 
 // ---------- the subtitle strip (top): the sentence being said ----------

@@ -1,8 +1,9 @@
-name: render-camera-sample
+name: render-case06-sample
 
-# Renders the 3 silent chunks of the CAMERA SAMPLE (35.24 s, 1080x1920, 24 fps) in parallel on GitHub-hosted
-# runners with the same capture.mjs profile as the episode renders, joins them with data/mix.wav, and also
-# captures the review frames + contact sheet. Artifacts: final-mp4, frames, sheet.
+# Renders the 3 silent chunks of the CASE 06 REVIEW SAMPLE (33.70 s, 1080x1920, 24 fps) in parallel on
+# GitHub-hosted runners with the same capture.mjs profile as the episode renders, joins them with
+# data/mix.wav (Case 06 mix: music 0.20 / SFX 0.50 under speech), and captures review frames + a contact sheet.
+# Artifacts: final-mp4, frames, sheet.
 on:
   workflow_dispatch:
   push:
@@ -69,9 +70,11 @@ jobs:
         run: |
           set -euo pipefail
           i=${{ matrix.chunk }}
-          dur=35.24
-          a0=$(awk "BEGIN{printf \"%.2f\", $i*12}")
-          a1=$(awk -v i=$i -v d=$dur 'BEGIN{x=(i+1)*12; if(x>d)x=d; printf "%.2f", x}')
+          dur=33.70
+          # chunk boundaries on whole 24 fps frames: 0-12 s (288 f), 12-24 s (288 f), 24-33.70 s (233 f)
+          step=12
+          a0=$(awk -v i=$i -v s=$step 'BEGIN{printf "%.2f", i*s}')
+          a1=$(awk -v i=$i -v s=$step -v d=$dur 'BEGIN{x=(i+1)*s; if(x>d)x=d; printf "%.2f", x}')
           name=$(printf 'p%03d.mp4' "$i")
           mkdir -p renders/parts
           echo "chunk $i: $a0 -> $a1  ($name)"
@@ -105,15 +108,15 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           for i in 0 1 2; do f=$(printf 'renders/parts/p%03d.mp4' "$i"); test -s "$f" || { echo "missing $f"; exit 1; }; done
           ( for i in 0 1 2; do printf "file 'p%03d.mp4'\n" "$i"; done ) > renders/parts/list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i renders/parts/list.txt -i data/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart renders/camera-sample.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 renders/camera-sample.mp4
-          node tools/capture.mjs frames review/probe "1.2,2.9,4.6,5.6,6.8,7.6,8.8,10.0,11.0,12.8,13.8,14.9,15.8,16.6,17.3,18.5,19.8,20.9,21.9,23.4,24.8,25.4,26.2,27.2,27.78,28.3,29.0,29.6,30.8,31.6,32.8,33.5,34.8"
+          ffmpeg -v error -y -f concat -safe 0 -i renders/parts/list.txt -i data/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart renders/case06-sample.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 renders/case06-sample.mp4
+          node tools/capture.mjs frames review/probe "0.04,1.5,3.2,4.3,5.1,6.4,8.6,10.6,12.9,14.7,16.7,18.4,20.4,21.4,22.9,24.6,25.9,26.7,28.5,30.9,32.9,33.5"
           node tools/capture.mjs sheet review/sheet.jpg 0.75 8
           ls -la review/probe | head -5; ls -la review/sheet.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: final-mp4
-          path: renders/camera-sample.mp4
+          path: renders/case06-sample.mp4
           retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
