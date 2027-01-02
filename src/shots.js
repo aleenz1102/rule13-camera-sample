@@ -100,22 +100,23 @@ function addBed(sc, x, z, { blanket, frame = '#8A5A3A', pillow = '#F4EFE2', trim
 let roomN = 0;
 function mkRoom(E, o = {}) {
   const n = ++roomN;
-  const K = TW.room(E, { kind: 'bedroom', time: 'night', wall: o.wall || '#584A86', floor: o.floor || '#7A4E33', w: 9.6, depth: 7, h: 3.8 });
-  K.bed.visible = false; K.desk.visible = false;
+  const K = TW.room(E, { kind: 'bedroom', time: 'night', wall: o.wall || '#584A86', floor: o.floor || '#7A4E33', w: 8.8, depth: 7, h: 3.8 });
+  K.bed.visible = false; K.desk.visible = false; if (K.poster) K.poster.visible = false;
   const sc = K.scene;
   const lineMat = P.glow(o.lineCol || '#FFD23F', 1.55);
-  P.blk(0.11, 0.022, 9.6, lineMat, 0, 0.021, -2.4, sc, 0.006);
-  addBed(sc, -2.55, -4.55, { blanket: o.blanketL || '#D99A2B', trim: o.trimL || '#F2C230' });
-  addBed(sc, 2.55, -4.55, { blanket: o.blanketR || '#7D55B8', trim: o.trimR || '#B48CF0' });
+  P.blk(0.11, 0.022, 9.8, lineMat, 0, 0.021, -2.3, sc, 0.006);
+  addBed(sc, -2.35, -4.55, { blanket: o.blanketL || '#D99A2B', trim: o.trimL || '#F2C230' });
+  addBed(sc, 2.35, -4.55, { blanket: o.blanketR || '#7D55B8', trim: o.trimR || '#B48CF0' });
   const clock = P.makeWallClock(); clock.position.set(0, 2.0, -6.84); clock.scale.setScalar(1.28); sc.add(clock);
-  const plaque = P.textPanel('s06plaque' + n, [o.plaque || 'SWAP AT MIDNIGHT'], { w: 4.3, h: 0.54, bg: '#14182E', fg: '#FFD43B', font: '900 84px Inter', border: '#FFD43B', emissive: 0.45 });
-  plaque.position.set(0, 3.22, -6.86); sc.add(plaque);
-  if (o.labL) { const l = P.textPanel('s06labL' + n, [o.labL], { w: 1.7, h: 0.56, bg: o.labLbg || '#F2C230', fg: '#1A1626', font: '900 118px Inter', emissive: 0.28 }); l.position.set(-2.55, 2.55, -6.86); sc.add(l); }
-  if (o.labR) { const r = P.textPanel('s06labR' + n, [o.labR], { w: 1.7, h: 0.56, bg: o.labRbg || '#B48CF0', fg: '#1A1626', font: '900 118px Inter', emissive: 0.28 }); r.position.set(2.55, 2.55, -6.86); sc.add(r); }
-  return { ...K, sc, clock, lineMat };
+  const plaque = P.textPanel('s06plaque' + n, [o.plaque || 'SWAP AT MIDNIGHT'], { w: 3.8, h: 0.44, bg: '#14182E', fg: '#FFD43B', font: '900 58px Inter', border: '#FFD43B', emissive: 0.45 });
+  plaque.position.set(0, 3.50, -6.86); sc.add(plaque);
+  let labL = null, labR = null;
+  if (o.labL) { const l = P.textPanel('s06labL' + n, [o.labL], { w: 1.6, h: 0.52, bg: o.labLbg || '#F2C230', fg: '#1A1626', font: '900 106px Inter', emissive: 0.28 }); l.position.set(-2.35, 2.32, -6.86); sc.add(l); labL = l; }
+  if (o.labR) { const r = P.textPanel('s06labR' + n, [o.labR], { w: 1.6, h: 0.52, bg: o.labRbg || '#B48CF0', fg: '#1A1626', font: '900 106px Inter', emissive: 0.28 }); r.position.set(2.35, 2.32, -6.86); sc.add(r); labR = r; }
+  return { ...K, sc, clock, lineMat, plaque, labL, labR };
 }
 
-const BX_L = -2.55, BX_R = 2.55, BZ = -5.12;
+const BX_L = -2.35, BX_R = 2.35, BZ = -5.12;
 
 export function buildShots(E) {
   const S = [], CUES = [], add = (o) => (S.push(o), o);
@@ -136,7 +137,7 @@ export function buildShots(E) {
 
   // ---- sets + cast ----
   const N = mkRoom(E, { wall: '#584A86', floor: '#7A4E33', blanketL: '#D99A2B', trimL: '#F2C230', blanketR: '#7D55B8', trimR: '#B48CF0', labL: 'TESS', labR: 'WREN', plaque: 'SWAP AT MIDNIGHT' });
-  const J = mkRoom(E, { wall: '#2F6068', floor: '#855638', blanketL: '#3D7FCC', trimL: '#8FC2FF', blanketR: '#C8483F', trimR: '#FFB199', labL: 'JONAH', labR: 'MAYA', labLbg: '#7FC8FF', labRbg: '#FF9B8A', plaque: 'SWAP AT MIDNIGHT' });
+  const J = mkRoom(E, { wall: '#2F6068', floor: '#855638', blanketL: '#3D7FCC', trimL: '#8FC2FF', blanketR: '#C8483F', trimR: '#FFB199', labL: 'JONAH', labLbg: '#7FC8FF', plaque: 'SWAP AT MIDNIGHT' });
   const D = mkRoom(E, { wall: '#6E4A5C', floor: '#7B5038', blanketL: '#8A7C6A', trimL: '#D8C6A8', blanketR: '#75604F', trimR: '#C7B299', plaque: 'NO CROSSING AFTER 12' });
   const Y = mkRoom(E, { wall: '#3A5A4C', floor: '#855638', blanketL: '#4C9A5B', trimL: '#A8E6B0', blanketR: '#2F5D8A', trimR: '#8FC2FF', labL: 'PRIYA', labR: 'DEV', labLbg: '#9BE3A8', labRbg: '#8FC2FF', plaque: 'SWAP AT MIDNIGHT' });
 
@@ -150,14 +151,14 @@ export function buildShots(E) {
   N.locket = locket; N.string = string;
   const handLocketA = makeLocket(), handLocketB = makeLocket(); // held in hand (normalised by Blocky.hold)
   // extra set dressing: Priya's scarf knotted on the post (piece hanging on the left post) + her two halves
-  const postScarf = makeScarfPiece(); postScarf.scale.set(1.15, 1.35, 1); postScarf.position.set(-3.48, 1.18, -5.70); postScarf.rotation.z = 0.15; Y.sc.add(postScarf);
+  const postScarf = makeScarfPiece(); postScarf.scale.set(1.15, 1.35, 1); postScarf.position.set(-3.28, 1.18, -5.70); postScarf.rotation.z = 0.15; Y.sc.add(postScarf);
   const priyaScarf = makeScarfPiece(); const socks = makeSocks();
   // Jonah's controller (pillow) + Maya's controller (hand)
-  const pillowPad = makeController(); pillowPad.scale.setScalar(1.35); J.sc.add(pillowPad); pillowPad.position.set(-1.86, 0.915, -5.34); pillowPad.rotation.y = -0.35;
+  const pillowPad = makeController(); pillowPad.scale.setScalar(1.35); J.sc.add(pillowPad); pillowPad.position.set(-1.66, 0.915, -5.34); pillowPad.rotation.y = -0.35;
   const mayaPad = makeController();
   // score board in Jonah/Maya's room (in-world text prop)
-  const score = P.textPanel('s06score', ['HIGH SCORE', 'MAYA 9,999'], { w: 2.5, h: 1.05, bg: '#10182E', fg: ['#7FC8FF', '#FFD43B'], font: '900 96px Inter', border: '#FFD43B', emissive: 0.5 });
-  score.position.set(2.55, 2.45, -6.80); J.sc.add(score);
+  const score = P.textPanel('s06score', ['HIGH SCORE', 'MAYA 9,999'], { w: 2.4, h: 1.05, bg: '#10182E', fg: ['#7FC8FF', '#FFD43B'], font: '900 96px Inter', border: '#FFD43B', emissive: 0.5 });
+  score.position.set(2.35, 2.42, -6.80); J.sc.add(score);
   // Smiths' dog
   const dog = makeDog(); dog.scale.setScalar(1.15); D.sc.add(dog);
   // make sure all unused people are hidden in sets where they do not appear
@@ -170,11 +171,11 @@ export function buildShots(E) {
     add({ id: 'S01', at: st, note: 'crane down + in (wide, fov 46): shared room at midnight, clock 12:00, centre line glowing, TESS / WREN labels; Tess sits up holding the locket, Wren asleep', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       N.clock.userData.set(0, 0); N.locket.visible = true; N.string.visible = false;
-      N.locket.position.set(-2.05, 0.96, -4.72); N.locket.rotation.set(0, 0, 0);
+      N.locket.position.set(-1.85, 0.96, -4.72); N.locket.rotation.set(0, 0, 0);
       sitUp(tess, BX_L, 0.03); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, head: [0, -4, 0], look: [0, 0] });
       wren.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 12, 0] });
-      const mv = CAM.crane(V3(0, 1.45, -4.85), { id: 'S01', dur: d, az: 0, az1: 0, d: 9.1, d1: 7.02, h: 3.55, h1: 1.95, fov: 50, wide: true, aim: [0, -0.36, 0] });
+      const mv = CAM.crane(V3(0, 1.45, -4.85), { id: 'S01', dur: d, az: -4, az1: 3, d: 12.6, d1: 11.7, h: 2.8, h1: 1.6, fov: 50, wide: true, aim: [0, 0.5, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.55, rimCool: 0.65 }, t, d);
       blit();
     } }); }
@@ -191,7 +192,7 @@ export function buildShots(E) {
       const k = eio(clamp((lt - d * 0.28) / (d * 0.42)));
       N.locket.position.set(lerp(-0.62, 0.62, k), 0.16 + 0.10 * Math.sin(Math.PI * k), -4.15);
       N.locket.rotation.set(0, k * 0.8, 0);
-      const mv = CAM.push(V3(0, 0.55, -4.15), { id: 'S02', dur: d, az: 11, az1: -7, d: 4.23, d1: 2.93, h: 1.55, h1: 1.08, fov: 42, aim: [0, -0.12, 0] });
+      const mv = CAM.push(V3(0, 0.6, -4.15), { id: 'S02', dur: d, az: 2, az1: -2, d: 12.2, d1: 11.0, h: 2.2, h1: 1.2, fov: 50, wide: true, aim: [-0.1, 0.4, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.45, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -207,7 +208,7 @@ export function buildShots(E) {
       jonah.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.hold, head: [0, 12, 0] });
       const pulse = 0.9 + 0.25 * Math.sin(lt * 9);
       pillowPad.scale.setScalar(1.35 + 0.06 * pulse); pillowPad.rotation.y = -0.35 + 0.06 * Math.sin(lt * 3);
-      const mv = CAM.push(V3(-2.8, 0.95, -5.2), { id: 'S03', dur: d, az: -18, az1: -6, d: 4.36, d1: 2.99, h: 1.5, h1: 1.15, fov: 42, aim: [0, -0.16, 0] });
+      const mv = CAM.push(V3(-2.35, 1.0, -5.12), { id: 'S03', dur: d, az: 8, az1: 5, d: 5.8, d1: 4.2, h: 2.1, h1: 1.4, fov: 42, aim: [0.35, -0.2, 0] });
       kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.5, rimCool: 0.75 }, t, d);
       blit();
     } }); }
@@ -225,7 +226,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       if (lt > d * 0.15) maya.set({ mood: lt > d * 0.6 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [92 + 18 * up, 10], armR: [120 + 30 * k, 22], head: [-4, 6, -7], look: [-0.4, 0.2] });
       else maya.set({ mood: 'sleepy', blink: 0, talk: 0, armL: POSE.down, armR: POSE.down, head: [0, 10, 0] });
-      const mv = CAM.orbit(face(maya), { id: 'S04', dur: d, az0: -20, az1: 8, d: 4.36, h: 1.50, fov: 42, aim: [0, -0.18, 0] });
+      const mv = CAM.orbit(V3(2.35, 1.1, -5.12), { id: 'S04', dur: d, az0: -3, az1: 6, d: 6.4, d1: 6.2, h: 1.45, h1: 1.2, fov: 42, aim: [0.2, -0.65, 0] });
       kit.shoot(J.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.7, rimCool: 0.6 }, t, d);
       blit();
     } }); }
@@ -239,7 +240,7 @@ export function buildShots(E) {
       D.clock.userData.set(0, 0);
       const tr = Math.sin(lt * 38) * 0.012 * (1 - 0.4 * clamp(lt / d));
       dog.position.set(-0.42 + tr, 0, -3.95); dog.rotation.y = 0.06 * Math.sin(lt * 9);
-      const mv = CAM.push(V3(-0.16, 0.62, -3.95), { id: 'S05', dur: d, az: -34, az1: -20, d: 4.81, d1: 3.44, h: 1.10, h1: 0.66, fov: 42, aim: [0, -0.08, 0] });
+      const mv = CAM.push(V3(-0.25, 0.6, -4.0), { id: 'S05', dur: d, az: 3, az1: -2, d: 11.6, d1: 10.2, h: 1.5, h1: 0.8, fov: 50, wide: true, aim: [0.15, 0.5, 0] });
       kit.shoot(D.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.42, rimCool: 0.95 }, t, d);
       blit();
     } }); }
@@ -255,8 +256,8 @@ export function buildShots(E) {
       sitUp(priya, BX_L, 0.03); priya.turn(-22);
       const tie = eio(clamp(lt / (d * 0.7)));
       priya.set({ mood: lt > d * 0.6 ? 'worried' : 'determined', blink: bio(t, 2), talk: talk(t), armL: [88 + 28 * tie, 28], armR: [72 + 24 * tie, 8], legs: 'sit', head: [-6, 8, 0], look: [-0.6, 0.2] });
-      postScarf.position.set(-3.48, 1.18 + 0.02 * Math.sin(lt * 11), -5.70);
-      const mv = CAM.push(V3(-2.8, 1.12, -5.15), { id: 'S06', dur: d, az: 22, az1: 10, d: 4.49, d1: 3.25, h: 1.62, h1: 1.30, fov: 42, aim: [0, -0.13, 0] });
+      postScarf.position.set(-3.28, 1.18 + 0.02 * Math.sin(lt * 11), -5.70);
+      const mv = CAM.push(V3(-2.35, 1.05, -5.12), { id: 'S06', dur: d, az: 9, az1: 1, d: 5.8, d1: 4.6, h: 1.9, h1: 1.5, fov: 42, aim: [-0.15, -0.3, 0] });
       kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.6, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -272,7 +273,7 @@ export function buildShots(E) {
       sitUp(priya, BX_L, 0.04); priya.turn(0);
       priya.hold('L', priyaScarf); priya.hold('R', socks);
       priya.set({ mood: 'shock', blink: bio(t, 2), talk: talk(t), armL: [128 + 8 * Math.sin(lt * 7), 26], armR: [118, 20], legs: 'sit', head: [0, 8, 0], look: [0, 0.1] });
-      const mv = CAM.orbit(V3(-2.55, 1.18, -5.12), { id: 'S07', dur: d, az0: -24, az1: 8, d: 4.09, h: 2.65, fov: 41, aim: [0, -0.12, 0] });
+      const mv = CAM.orbit(V3(-2.35, 1.2, -5.12), { id: 'S07', dur: d, az0: -9, az1: 7, d: 5.8, d1: 5.2, h: 3.0, h1: 1.8, fov: 42, aim: [-0.25, -0.3, 0] });
       kit.shoot(Y.sc, mv, lt / d, { ...LOOK.example, keyWarm: 0.55, rimCool: 0.75 }, t, d);
       blit();
     } }); }
@@ -284,11 +285,11 @@ export function buildShots(E) {
     add({ id: 'S08', at: st, note: 'eye-level snap push on Tess in bed, worried, direct look; "But me?" plays on a held face', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       N.clock.userData.set(11, 59); N.string.visible = false; N.locket.visible = true;
-      N.locket.position.set(-2.07, 0.98, -4.70);
+      N.locket.position.set(-1.87, 0.98, -4.70);
       sitUp(tess, BX_L, 0.05); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       const k = eio(clamp(lt / d));
       tess.set({ mood: k > 0.35 ? 'scared' : 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, 0, 0], look: [0, 0.08] });
-      const mv = CAM.push(V3(-2.55, 1.18, -5.05), { id: 'S08', dur: d, az: 7, az1: 2, d: 3.58, d1: 2.79, h: 1.42, h1: 1.30, fov: 39, aim: [0, -0.10, 0] });
+      const mv = CAM.push(V3(-2.35, 1.18, -5.12), { id: 'S08', dur: d, az: 7, az1: 2, d: 5.5, d1: 4.2, h: 2.0, h1: 1.4, fov: 40, aim: [0.1, -0.25, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.9 }, t, d);
       blit();
     } }); }
@@ -300,10 +301,10 @@ export function buildShots(E) {
     add({ id: 'S09', at: st, note: 'orbit reveal on the shared room: Tess awake holding the locket on TESS side, Wren asleep on WREN side; labels + clock 11:58', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       N.clock.userData.set(11, 58); N.string.visible = false; N.locket.visible = true;
-      N.locket.position.set(-2.02, 0.99, -4.70); N.locket.rotation.set(0, 0, 0.1);
+      N.locket.position.set(-1.82, 0.99, -4.70); N.locket.rotation.set(0, 0, 0.1);
       sitUp(tess, BX_L, 0.04); rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       tess.set({ mood: 'worried', blink: bio(t, 0), talk: talk(t), armL: POSE.down, armR: POSE.hold, legs: 'sit', head: [0, -12, 0], look: [-0.6, 0] });
-      const mv = CAM.orbit(V3(0, 1.35, -4.85), { id: 'S09', dur: d, az0: -15, az1: 13, d: 6.83, h: 1.78, fov: 49, wide: true, aim: [0, -0.32, 0] });
+      const mv = CAM.orbit(V3(0, 1.4, -4.85), { id: 'S09', dur: d, az0: -7, az1: 7, d: 12.8, d1: 11.8, h: 2.1, h1: 1.6, fov: 50, wide: true, aim: [0.1, 0.5, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.55, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -317,9 +318,9 @@ export function buildShots(E) {
       N.clock.userData.set(0, 0); N.string.visible = false; N.locket.visible = true;
       rest(tess, BX_L, 0.03, BZ, 'sleepy', [0, 10, 0]); rest(wren, BX_R, -0.06, BZ, 'sleepy', [0, 12, 0]);
       const k = eio(clamp(lt / d));
-      N.locket.position.set(lerp(-2.42, 2.42, k), 0.98 + 0.46 * Math.sin(Math.PI * k), -4.86);
+      N.locket.position.set(lerp(-2.22, 2.22, k), 0.98 + 0.46 * Math.sin(Math.PI * k), -4.86);
       N.locket.rotation.set(0, k * 1.6, 0.22 * Math.sin(k * Math.PI * 2));
-      const mv = CAM.track(V3(-2.15, 1.05, -5.0), V3(2.15, 1.05, -5.0), { id: 'S10', dur: d, az: 0, arc: 0, d: 3.58, hRel: 0.39, fov: 42, aim: [0, -0.06, 0] });
+      const mv = CAM.track(V3(-1.95, 1.05, -5.0), V3(1.95, 1.05, -5.0), { id: 'S10', dur: d, az: -2, arc: 4, d: 21.4, hRel: 0.7, fov: 50, wide: true, aim: [-0.04, 0.2, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.7, rimCool: 0.7 }, t, d);
       blit();
     } }); }
@@ -334,12 +335,12 @@ export function buildShots(E) {
       rest(wren, BX_R, -0.08, BZ, 'sleepy', [0, 12, 0]);
       sitUp(tess, BX_L, 0.05);
       const k = eio(clamp(lt / (d * 0.65)));
-      N.locket.position.set(-2.06 + 0.05 * k, 0.99 + 0.06 * k, -4.68);
+      N.locket.position.set(-1.86 + 0.05 * k, 0.99 + 0.06 * k, -4.68);
       N.locket.rotation.set(0.15, 0.15, 0.25 + 0.15 * Math.sin(lt * 4));
-      const wrist = V3(-2.30, 1.02 + 0.02 * k, -4.82), lock = V3(-2.08, 1.02 + 0.06 * k, -4.72);
+      const wrist = V3(-2.10, 1.02 + 0.02 * k, -4.82), lock = V3(-1.88, 1.02 + 0.06 * k, -4.72);
       N.string.userData.setEnds(wrist, lock);
       tess.set({ mood: k > 0.5 ? 'determined' : 'worried', blink: bio(t, 0), talk: talk(t), armL: [58 + 10 * k, 10], armR: [84 + 10 * k, -6], legs: 'sit', head: [0, 6, 0], look: [0.25, -0.3] });
-      const mv = CAM.push(V3(-2.42, 1.16, -5.05), { id: 'S11', dur: d, az: -16, az1: -4, d: 4.03, d1: 2.96, h: 1.56, h1: 1.32, fov: 42, aim: [0, -0.18, 0] });
+      const mv = CAM.push(V3(-2.35, 1.15, -5.12), { id: 'S11', dur: d, az: -3, az1: 5, d: 5.8, d1: 5.2, h: 2.3, h1: 1.5, fov: 42, aim: [0.05, -0.3, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.75, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -358,8 +359,8 @@ export function buildShots(E) {
       // Wren sits up on her side, arm stretched across the room, holding the string
       sitUp(wren, BX_R, 0.06); wren.set({ mood: 'smug', blink: bio(t, 1), talk: 0, armL: [96, 12], armR: [50, 16], legs: 'sit', head: [0, -16, 0], look: [-0.7, 0] });
       N.locket.position.set(tx + 0.26, 1.01, tz - 0.06); N.locket.rotation.set(0.1, 0.2, 0.2);
-      N.string.userData.setEnds(V3(tx + 0.10, 1.02, tz - 0.02), V3(2.12, 1.21, -4.82));
-      const mv = CAM.track(V3(-0.62, 0.98, -3.78), V3(0.88, 0.98, -3.78), { id: 'S12', dur: d, az: 24, arc: 14, d: 5.26, hRel: 0.13, fov: 42, aim: [0, -0.22, 0] });
+      N.string.userData.setEnds(V3(tx + 0.10, 1.02, tz - 0.02), V3(1.92, 1.21, -4.82));
+      const mv = CAM.track(V3(-0.62, 0.98, -3.78), V3(0.88, 0.98, -3.78), { id: 'S12', dur: d, az: 0, arc: 2, d: 13.6, hRel: 0.3, fov: 50, wide: true, aim: [0.05, 0.3, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.65, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -374,8 +375,8 @@ export function buildShots(E) {
       sitUp(wren, BX_R, 0.06); wren.hold('R', handLocketA);
       const k = eio(clamp(lt / d));
       wren.set({ mood: k > 0.45 ? 'grin' : 'smug', blink: bio(t, 1), talk: talk(t), armL: [100, 14], armR: [82, -6], legs: 'sit', head: [0, -10, -4], look: [0.5, 0] });
-      N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
-      const mv = CAM.push(face(wren), { id: 'S13', dur: d, az: 20, az1: 10, d: 3.9, d1: 2.96, h: 1.44, h1: 1.32, fov: 41, aim: [0, -0.15, 0] });
+      N.string.userData.setEnds(V3(1.92, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
+      const mv = CAM.push(V3(2.35, 1.056, -5.12), { id: 'S13', dur: d, az: 16, az1: 8, d: 5.0, d1: 4.8, h: 2.2, h1: 1.5, fov: 41, aim: [0.2, -0.25, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.7, rimCool: 0.95 }, t, d);
       blit();
     } }); }
@@ -390,8 +391,8 @@ export function buildShots(E) {
       sitUp(wren, BX_R, 0.06); wren.hold('R', handLocketA);
       const k = eio(clamp(lt / d));
       wren.set({ mood: 'smug', blink: bio(t, 1), talk: talk(t, 1), armL: [100, 14], armR: [96 + 8 * k, -4], legs: 'sit', head: [0, -8 - 4 * k, -6], look: [0.45, 0.05] });
-      N.string.userData.setEnds(V3(2.12, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
-      const mv = CAM.orbit(face(wren), { id: 'S14', dur: d, az0: 18, az1: -6, d: 3.54, h: 1.40, fov: 40, aim: [0, -0.13, 0] });
+      N.string.userData.setEnds(V3(1.92, 1.21, -4.82), V3(-0.15, 1.00, -3.95));
+      const mv = CAM.orbit(V3(2.35, 1.15, -5.12), { id: 'S14', dur: d, az0: 18, az1: -3, d: 6.2, d1: 6.1, h: 2.0, h1: 1.4, fov: 40, aim: [0.4, -0.55, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.8, rimCool: 1.0 }, t, d);
       blit();
     } }); }
@@ -410,9 +411,9 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       tess.at(1.28, 0.04, -3.72).turn(-14);
       tess.set({ mood: 'cry', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.7) % 1, armL: [34, 20], armR: [78, 4], legs: 'sit', lean: 10, head: [0, 16, 0], look: [0.3, 0.2] });
-      N.locket.position.set(-2.0, 0.99, -4.68); N.locket.rotation.set(0.1, 0.3, 0.15);
-      N.string.userData.setEnds(V3(1.44, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
-      const mv = CAM.craneUp(V3(0.25, 1.35, -4.55), { id: 'S15', dur: d, az: 0, az1: 0, d: 6.7, d1: 8.38, h: 1.85, h1: 3.42, fov: 50, wide: true, aim: [0, -0.36, 0] });
+      N.locket.position.set(-1.80, 0.99, -4.68); N.locket.rotation.set(0.1, 0.3, 0.15);
+      N.string.userData.setEnds(V3(1.44, 0.95, -3.86), V3(-1.85, 1.16, -4.80));
+      const mv = CAM.craneUp(V3(0, 1.3, -4.6), { id: 'S15', dur: d, az: 2, az1: -1, d: 12.2, d1: 13.6, h: 1.5, h1: 3.2, fov: 50, wide: true, aim: [-0.08, 0.1, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.room, keyWarm: 0.5, rimCool: 0.85 }, t, d);
       blit();
     } }); }
@@ -428,10 +429,12 @@ export function buildShots(E) {
       tess.at(1.28, 0.04, -3.72).turn(-10);
       const k = eio(clamp(lt / d));
       tess.set({ mood: k > 0.3 ? 'cry' : 'scared', blink: bio(t, 0), talk: 0, tears: 1, tearPh: (lt * 0.8) % 1, armL: [34, 20], armR: [70, 4], legs: 'sit', lean: 8, head: [0, 6 + 6 * k, 0], look: [0.3, 0.25] });
-      N.locket.position.set(-2.0, 0.99, -4.68);
-      N.string.userData.setEnds(V3(1.46, 0.95, -3.86), V3(-2.05, 1.16, -4.80));
-      const mv = CAM.push(V3(1.28, 1.18, -3.86), { id: 'S16', dur: d, az: 16, az1: 6, d: 3.71, d1: 2.7, h: 1.28, h1: 1.12, fov: 40, aim: [0, -0.10, 0] });
+      N.plaque.visible = false; N.clock.visible = false; if (N.labL) N.labL.visible = false; if (N.labR) N.labR.visible = false;
+      N.locket.position.set(-1.80, 0.99, -4.68);
+      N.string.userData.setEnds(V3(1.46, 0.95, -3.86), V3(-1.85, 1.16, -4.80));
+      const mv = CAM.push(V3(1.28, 1.05, -3.86), { id: 'S16', dur: d, az: 16, az1: 2, d: 5.0, d1: 4.2, h: 1.7, h1: 1.2, fov: 42, aim: [0, -0.4, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.dark, keyWarm: 0.85, rimCool: 0.9 }, t, d);
+      N.plaque.visible = true; N.clock.visible = true; if (N.labL) N.labL.visible = true; if (N.labR) N.labR.visible = true;
       blit();
     } }); }
 

@@ -226,7 +226,7 @@ export function plaza(E, { time = 'day', landmark = 'fountain', hallText = 'TOWN
 export function room(E, { kind = 'bedroom', time = 'day', wall = '#A9D6E5', floor = '#C8925A', w = 8, depth = 6, h = 3.6, board = ['IN THIS TOWN'] } = {}) {
   const scene = new THREE.Scene(), night = time === 'night'; scene.background = new THREE.Color(night ? '#0E1330' : '#BFE4F7');
   scene.environment = E.envMap; scene.environmentIntensity = night ? 0.12 : 0.3;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, depth + 3), mat({ map: TX.wood(floor, [w / 2, (depth + 3) / 2]) })); fl.rotation.x = -Math.PI / 2; fl.position.z = -depth / 2 + 1.5; fl.receiveShadow = true; scene.add(fl);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, depth + 21), mat({ map: TX.wood(floor, [w / 2, (depth + 21) / 2]) })); fl.rotation.x = -Math.PI / 2; fl.position.z = -depth / 2 + 10.5; fl.receiveShadow = true; scene.add(fl);
   const wm = plastic(wall, { map: TX.wall(wall, [3, 2]) });
   // back wall with a window (4 blocks around the hole)
   const ww = 2.4, wh = 1.6, wy = 1.1, bz = -depth;
@@ -235,9 +235,9 @@ export function room(E, { kind = 'bedroom', time = 'day', wall = '#A9D6E5', floo
   [[0, wy], [0, wy + wh]].forEach(([x, y]) => blk(ww + 0.2, 0.12, 0.3, '#FFFFFF', x, y, bz + 0.05, scene)); [-ww / 2, ww / 2, 0].forEach((x) => blk(0.1, wh, 0.3, '#FFFFFF', x, wy + wh / 2, bz + 0.05, scene));
   const view = new THREE.Mesh(new THREE.PlaneGeometry(ww * 3, wh * 3), new THREE.MeshBasicMaterial({ color: night ? '#1A2550' : time === 'dusk' ? '#F5A76E' : '#8CCBF0', toneMapped: false })); view.position.set(0, wy + wh / 2, bz - 2); scene.add(view);
   if (night) { const moon = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ color: '#FFF6D8', toneMapped: false })); moon.position.set(0.6, wy + wh * 0.7, bz - 1.9); scene.add(moon); }
-  [-1, 1].forEach((s) => blk(0.2, h, depth + 3, wm, s * w / 2, h / 2, -depth / 2 + 1.5, scene, 0.02));
-  blk(w, 0.15, depth + 3, '#FFFFFF', 0, h, -depth / 2 + 1.5, scene, 0.02);
-  [-1, 1].forEach((s) => blk(0.1, 0.18, depth + 3, '#FFFFFF', s * (w / 2 - 0.12), 0.09, -depth / 2 + 1.5, scene, 0.02)); blk(w, 0.18, 0.1, '#FFFFFF', 0, 0.09, bz + 0.12, scene, 0.02);
+  [-1, 1].forEach((s) => blk(0.2, h, depth + 21, wm, s * w / 2, h / 2, -depth / 2 + 10.5, scene, 0.02));
+  blk(w, 0.15, depth + 21, '#FFFFFF', 0, h, -depth / 2 + 10.5, scene, 0.02);
+  [-1, 1].forEach((s) => blk(0.1, 0.18, depth + 21, '#FFFFFF', s * (w / 2 - 0.12), 0.09, -depth / 2 + 10.5, scene, 0.02)); blk(w, 0.18, 0.1, '#FFFFFF', 0, 0.09, bz + 0.12, scene, 0.02);
   // light
   const sun = new THREE.DirectionalLight(night ? '#8FA6FF' : '#FFE9C8', night ? 0.6 : 2.2); sun.position.set(-1.5, 5, bz - 5); sun.target.position.set(0.5, 0, -1.5); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = 5;
@@ -252,7 +252,7 @@ export function room(E, { kind = 'bedroom', time = 'day', wall = '#A9D6E5', floo
     const desk = new THREE.Group(); desk.position.set(w / 2 - 1.2, 0, -depth + 0.8); scene.add(desk);
     blk(1.8, 0.1, 0.9, '#E8E2D4', 0, 0.85, 0, desk); [-0.8, 0.8].forEach((x) => blk(0.1, 0.85, 0.8, '#E8E2D4', x, 0.42, 0, desk)); blk(0.3, 0.45, 0.3, glow('#FFE7A0', night ? 1.5 : 0.2), 0.5, 1.12, 0, desk);
     const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.3), plastic('#FFFFFF', { map: textTex(['★', 'GO', 'FAR'], { w: 256, h: 330, bg: '#2B3550', fg: '#F2C230', font: '900 70px Inter' }) })); poster.position.set(w / 2 - 1.2, 2.1, -depth + 0.12); scene.add(poster);
-    out.bed = bed; out.desk = desk;
+    out.bed = bed; out.desk = desk; out.poster = poster;
   }
   if (kind === 'kitchen') {
     const tb = new THREE.Group(); tb.position.set(0, 0, -depth / 2 - 0.2); scene.add(tb);
