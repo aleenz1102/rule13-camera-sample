@@ -320,7 +320,7 @@ export function buildShots(E) {
       const k = eio(clamp(lt / d));
       N.locket.position.set(lerp(-2.22, 2.22, k), 0.98 + 0.46 * Math.sin(Math.PI * k), -4.86);
       N.locket.rotation.set(0, k * 1.6, 0.22 * Math.sin(k * Math.PI * 2));
-      const mv = CAM.track(V3(-1.95, 1.05, -5.0), V3(1.95, 1.05, -5.0), { id: 'S10', dur: d, az: -2, arc: 4, d: 21.4, hRel: 0.7, fov: 50, wide: true, aim: [-0.04, 0.2, 0] });
+      const mv = CAM.track(V3(-1.2, 1.05, -5.0), V3(1.2, 1.05, -5.0), { id: 'S10', dur: d, az: 0, arc: 2, d: 17.0, hRel: 0.5, fov: 50, wide: true, aim: [0, 0.2, 0] });
       kit.shoot(N.sc, mv, lt / d, { ...LOOK.macro, keyWarm: 0.7, rimCool: 0.7 }, t, d);
       blit();
     } }); }
